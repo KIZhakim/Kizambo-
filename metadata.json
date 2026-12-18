@@ -1,0 +1,8 @@
+{
+  "name": "SOLLE",
+  "description": "Gestion scolaire - bulletins, classements, absences, documents officiels et sauvegardes (Burkina Faso)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
