@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,7 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -52,9 +52,7 @@ import com.example.domain.StudentTrimesterResult
 import com.example.ui.components.InfoBanner
 import com.example.ui.components.ScreenHeaderCard
 import com.example.ui.components.SolleCard
-import com.example.ui.theme.SolleGray100
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
+import com.example.ui.components.TrimesterSelectorRow
 import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
 import com.example.ui.theme.SolleGreen700
@@ -65,6 +63,7 @@ import com.example.ui.theme.SolleRed800
 @Composable
 fun BulletinsScreen(
     trimester: Int,
+    onSelectTrimester: (Int) -> Unit,
     students: List<StudentEntity>,
     disciplines: List<DisciplineEntity>,
     grades: List<GradeEntity>,
@@ -100,6 +99,14 @@ fun BulletinsScreen(
             )
         }
 
+        item {
+            TrimesterSelectorRow(
+                selectedTrimester = trimester,
+                onSelect = onSelectTrimester,
+                includeAnnual = false,
+            )
+        }
+
         if (results.isEmpty()) {
             item {
                 InfoBanner(
@@ -118,18 +125,22 @@ fun BulletinsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("2 bulletins par page (A4 paysage)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                Text("Recommandé pour économiser le papier à l'impression.", style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                                Text(
+                                    "Recommandé pour économiser le papier à l'impression.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                             Switch(
                                 checked = twoPerPage,
                                 onCheckedChange = { twoPerPage = it },
-                                colors = SwitchDefaults.colors(checkedTrackColor = SolleRed700),
+                                colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
                                 modifier = Modifier.testTag("bulletins_two_per_page_switch"),
                             )
                         }
                         Button(
                             onClick = { onDownloadAll(trimester, twoPerPage) },
-                            colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth().height(48.dp).testTag("bulletins_download_all_btn"),
                         ) {
@@ -152,9 +163,10 @@ fun BulletinsScreen(
                             onClick = { selectedStudentId = res.student.id },
                             label = { Text("${res.student.lastName} ${res.student.firstName}") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = SolleRed700,
-                                selectedLabelColor = Color.White,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                             ),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
@@ -180,12 +192,12 @@ fun BulletinsScreen(
                                         SchoolCalculations.formatStudentName(res.student),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (res.student.sex == "F") SolleRed700 else SolleGray800,
+                                        color = if (res.student.sex == "F") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
                                         "Rang : ${SchoolCalculations.formatRank(res.rank)}  •  Moyenne : ${SchoolCalculations.formatNote(res.average)}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SolleGray500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Surface(
@@ -215,7 +227,7 @@ fun BulletinsScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
                                         color = when {
-                                            g.note == null -> SolleGray500
+                                            g.note == null -> MaterialTheme.colorScheme.onSurfaceVariant
                                             g.note >= 5.0 -> SolleGreen700
                                             else -> SolleRed700
                                         },
@@ -224,14 +236,14 @@ fun BulletinsScreen(
                                     Text(
                                         text = g.points?.let { "${SchoolCalculations.formatNote(it)} pts" } ?: "-",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SolleGray500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
 
                             HorizontalDivider()
 
-                            Surface(color = SolleGray100, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
                                         "Total points : ${SchoolCalculations.formatNote(res.totalPoints)} / Coef. ${res.totalCoefficients}",
@@ -241,7 +253,7 @@ fun BulletinsScreen(
                                     Text(
                                         SchoolCalculations.formatAttendanceTotalsLine(att),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SolleGray500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -252,7 +264,7 @@ fun BulletinsScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f).height(48.dp).testTag("bulletin_pdf_one_btn"),
                                 ) {
-                                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = SolleRed700, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("PDF (A4)")
                                 }

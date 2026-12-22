@@ -107,7 +107,7 @@ fun PdfReportsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("2 bulletins par page (A4 paysage)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Format économique pour l'impression des bulletins.", style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                        Text("Format économique pour l'impression des bulletins.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(
                         checked = twoPerPage,
@@ -239,7 +239,7 @@ private fun ReportExportRow(
             Icon(icon, contentDescription = null, tint = buttonColor, modifier = Modifier.size(28.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Button(
                 onClick = onClick,

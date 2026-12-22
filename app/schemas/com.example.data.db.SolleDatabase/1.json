@@ -1,0 +1,588 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "752e464882a92ef5e6c5c9e6159bcf83",
+    "entities": [
+      {
+        "tableName": "establishment",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `logoUrl` TEXT, `address` TEXT, `phone` TEXT, `schoolYear` TEXT NOT NULL, `className` TEXT, `teacherName` TEXT, `directorName` TEXT, `motto` TEXT, `ministry` TEXT, `region` TEXT, `regionalDirection` TEXT, `provincialDirection` TEXT, `province` TEXT, `ceb` TEXT, `signatureCity` TEXT, `signatureUrl` TEXT, `healthEnabled` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "logoUrl",
+            "columnName": "logoUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "address",
+            "columnName": "address",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "phone",
+            "columnName": "phone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "schoolYear",
+            "columnName": "schoolYear",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "className",
+            "columnName": "className",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "teacherName",
+            "columnName": "teacherName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "directorName",
+            "columnName": "directorName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "motto",
+            "columnName": "motto",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ministry",
+            "columnName": "ministry",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "region",
+            "columnName": "region",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "regionalDirection",
+            "columnName": "regionalDirection",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "provincialDirection",
+            "columnName": "provincialDirection",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "province",
+            "columnName": "province",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ceb",
+            "columnName": "ceb",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "signatureCity",
+            "columnName": "signatureCity",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "signatureUrl",
+            "columnName": "signatureUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "healthEnabled",
+            "columnName": "healthEnabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "disciplines",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `coefficient` INTEGER NOT NULL, `displayOrder` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "coefficient",
+            "columnName": "coefficient",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayOrder",
+            "columnName": "displayOrder",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_disciplines_displayOrder",
+            "unique": false,
+            "columnNames": [
+              "displayOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_disciplines_displayOrder` ON `${TABLE_NAME}` (`displayOrder`)"
+          }
+        ]
+      },
+      {
+        "tableName": "students",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `firstName` TEXT NOT NULL, `lastName` TEXT NOT NULL, `matricule` TEXT, `sex` TEXT, `birthDate` TEXT, `orderNumber` INTEGER, `birthPlace` TEXT, `observation` TEXT, `photoUrl` TEXT, `fatherName` TEXT, `motherName` TEXT, `fatherProfession` TEXT, `motherProfession` TEXT, `homeAddress` TEXT, `religion` TEXT, `guardianName` TEXT, `guardianAddress` TEXT, `entryDate` TEXT, `fromSchool` TEXT, `exitDate` TEXT, `toSchool` TEXT, `departureReason` TEXT, `diplomas` TEXT, `directorObservations` TEXT, `repeating` INTEGER NOT NULL, `med_physicalExam` TEXT, `med_physicalObservations` TEXT, `med_familyHistory` TEXT, `med_personalMedical` TEXT, `med_vaccinations` TEXT, `med_surgicalHistory` TEXT, `med_clinicalConstants` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firstName",
+            "columnName": "firstName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastName",
+            "columnName": "lastName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "matricule",
+            "columnName": "matricule",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sex",
+            "columnName": "sex",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "birthDate",
+            "columnName": "birthDate",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "orderNumber",
+            "columnName": "orderNumber",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "birthPlace",
+            "columnName": "birthPlace",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "observation",
+            "columnName": "observation",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "photoUrl",
+            "columnName": "photoUrl",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fatherName",
+            "columnName": "fatherName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "motherName",
+            "columnName": "motherName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fatherProfession",
+            "columnName": "fatherProfession",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "motherProfession",
+            "columnName": "motherProfession",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "homeAddress",
+            "columnName": "homeAddress",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "religion",
+            "columnName": "religion",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "guardianName",
+            "columnName": "guardianName",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "guardianAddress",
+            "columnName": "guardianAddress",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "entryDate",
+            "columnName": "entryDate",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "fromSchool",
+            "columnName": "fromSchool",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "exitDate",
+            "columnName": "exitDate",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "toSchool",
+            "columnName": "toSchool",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "departureReason",
+            "columnName": "departureReason",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "diplomas",
+            "columnName": "diplomas",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "directorObservations",
+            "columnName": "directorObservations",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "repeating",
+            "columnName": "repeating",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "medical.physicalExam",
+            "columnName": "med_physicalExam",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.physicalObservations",
+            "columnName": "med_physicalObservations",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.familyHistory",
+            "columnName": "med_familyHistory",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.personalMedical",
+            "columnName": "med_personalMedical",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.vaccinations",
+            "columnName": "med_vaccinations",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.surgicalHistory",
+            "columnName": "med_surgicalHistory",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "medical.clinicalConstants",
+            "columnName": "med_clinicalConstants",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_students_lastName",
+            "unique": false,
+            "columnNames": [
+              "lastName"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_students_lastName` ON `${TABLE_NAME}` (`lastName`)"
+          },
+          {
+            "name": "index_students_firstName",
+            "unique": false,
+            "columnNames": [
+              "firstName"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_students_firstName` ON `${TABLE_NAME}` (`firstName`)"
+          }
+        ]
+      },
+      {
+        "tableName": "grades",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `studentId` TEXT NOT NULL, `disciplineId` TEXT NOT NULL, `trimester` INTEGER NOT NULL, `note` REAL NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "studentId",
+            "columnName": "studentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "disciplineId",
+            "columnName": "disciplineId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trimester",
+            "columnName": "trimester",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_grades_studentId",
+            "unique": false,
+            "columnNames": [
+              "studentId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_grades_studentId` ON `${TABLE_NAME}` (`studentId`)"
+          },
+          {
+            "name": "index_grades_disciplineId",
+            "unique": false,
+            "columnNames": [
+              "disciplineId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_grades_disciplineId` ON `${TABLE_NAME}` (`disciplineId`)"
+          },
+          {
+            "name": "index_grades_trimester",
+            "unique": false,
+            "columnNames": [
+              "trimester"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_grades_trimester` ON `${TABLE_NAME}` (`trimester`)"
+          }
+        ]
+      },
+      {
+        "tableName": "attendances",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `studentId` TEXT NOT NULL, `date` TEXT NOT NULL, `period` TEXT NOT NULL, `status` TEXT NOT NULL, `justified` INTEGER NOT NULL, `reason` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "studentId",
+            "columnName": "studentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "period",
+            "columnName": "period",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "justified",
+            "columnName": "justified",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reason",
+            "columnName": "reason",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_attendances_studentId",
+            "unique": false,
+            "columnNames": [
+              "studentId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_attendances_studentId` ON `${TABLE_NAME}` (`studentId`)"
+          },
+          {
+            "name": "index_attendances_date",
+            "unique": false,
+            "columnNames": [
+              "date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_attendances_date` ON `${TABLE_NAME}` (`date`)"
+          },
+          {
+            "name": "index_attendances_period",
+            "unique": false,
+            "columnNames": [
+              "period"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_attendances_period` ON `${TABLE_NAME}` (`period`)"
+          },
+          {
+            "name": "index_attendances_studentId_date",
+            "unique": false,
+            "columnNames": [
+              "studentId",
+              "date"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_attendances_studentId_date` ON `${TABLE_NAME}` (`studentId`, `date`)"
+          }
+        ]
+      },
+      {
+        "tableName": "snapshots",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `createdAt` TEXT NOT NULL, `reason` TEXT NOT NULL, `studentsCount` INTEGER NOT NULL, `data` BLOB NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reason",
+            "columnName": "reason",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "studentsCount",
+            "columnName": "studentsCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "BLOB",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_snapshots_createdAt",
+            "unique": false,
+            "columnNames": [
+              "createdAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_snapshots_createdAt` ON `${TABLE_NAME}` (`createdAt`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '752e464882a92ef5e6c5c9e6159bcf83')"
+    ]
+  }
+}

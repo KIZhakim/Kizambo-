@@ -1,7 +1,6 @@
 package com.example.ui.components
 
-import android.graphics.BitmapFactory
-import android.util.Base64
+import android.util.LruCache
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,9 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,7 +30,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,20 +44,30 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.SolleGray100
-import com.example.ui.theme.SolleGray200
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
-import com.example.ui.theme.SolleRed50
-import com.example.ui.theme.SolleRed700
+import com.example.data.media.ImageFileStore
 import com.example.ui.theme.SolleRed200
-import com.example.ui.theme.SolleYellow50
+import com.example.ui.theme.SolleRed50
+import com.example.ui.theme.SolleRed600
+import com.example.ui.theme.SolleRed700
 import com.example.ui.theme.SolleYellow200
+import com.example.ui.theme.SolleYellow50
 import com.example.ui.theme.SolleYellow600
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private object BitmapUiCache {
+    private val cache = LruCache<String, ImageBitmap>(48)
+
+    fun get(key: String): ImageBitmap? = cache.get(key)
+    fun put(key: String, bmp: ImageBitmap) {
+        cache.put(key, bmp)
+    }
+}
 
 @Composable
 fun DataUrlImage(
@@ -65,22 +77,34 @@ fun DataUrlImage(
     contentScale: ContentScale = ContentScale.Crop,
     placeholder: @Composable () -> Unit = {},
 ) {
-    val imageBitmap: ImageBitmap? = remember(dataUrl) {
-        if (dataUrl.isNullOrBlank()) null
-        else {
-            val comma = dataUrl.indexOf(',')
-            if (comma <= 0) null
-            else try {
-                val bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-            } catch (_: Exception) {
-                null
-            }
-        }
+    val context = LocalContext.current
+    var imageBitmap by remember(dataUrl) {
+        mutableStateOf(if (!dataUrl.isNullOrBlank()) BitmapUiCache.get(dataUrl) else null)
     }
-    if (imageBitmap != null) {
+
+    LaunchedEffect(dataUrl) {
+        if (dataUrl.isNullOrBlank()) {
+            imageBitmap = null
+            return@LaunchedEffect
+        }
+        val cached = BitmapUiCache.get(dataUrl)
+        if (cached != null) {
+            imageBitmap = cached
+            return@LaunchedEffect
+        }
+        val decoded = withContext(Dispatchers.IO) {
+            ImageFileStore.decodeBitmap(context, dataUrl)?.asImageBitmap()
+        }
+        if (decoded != null) {
+            BitmapUiCache.put(dataUrl, decoded)
+        }
+        imageBitmap = decoded
+    }
+
+    val loaded = imageBitmap
+    if (loaded != null) {
         Image(
-            bitmap = imageBitmap,
+            bitmap = loaded,
             contentDescription = contentDescription,
             modifier = modifier,
             contentScale = contentScale,
@@ -95,7 +119,7 @@ fun ScreenHeaderCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    gradientColors: List<Color> = listOf(Color(0xFFDC2626), SolleRed700),
+    gradientColors: List<Color> = listOf(SolleRed600, SolleRed700),
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -122,12 +146,12 @@ fun ScreenHeaderCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = SolleGray800,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = SolleGray500,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -149,9 +173,9 @@ fun BackupReminderBanner(
     val stale = daysSinceExport != null && daysSinceExport >= 7
     if (!never && !stale) return
 
-    val bg = if (never) SolleRed50 else SolleYellow50
+    val bg = if (never) MaterialTheme.colorScheme.errorContainer else SolleYellow50
     val border = if (never) SolleRed200 else SolleYellow200
-    val tint = if (never) SolleRed700 else SolleYellow600
+    val tint = if (never) MaterialTheme.colorScheme.primary else SolleYellow600
     val message = if (never) {
         "Aucune sauvegarde exportée pour l'instant : pensez à enregistrer vos données sur un support externe."
     } else {
@@ -175,12 +199,14 @@ fun BackupReminderBanner(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = SolleGray800,
+                color = if (never) MaterialTheme.colorScheme.onErrorContainer else Color(0xFF422006),
                 modifier = Modifier.weight(1f),
             )
             TextButton(
                 onClick = onNavigateBackup,
-                modifier = Modifier.testTag("backup_reminder_button"),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("backup_reminder_button"),
             ) {
                 Text("Sauvegarder", color = tint, fontWeight = FontWeight.Bold)
             }
@@ -223,9 +249,9 @@ fun SolleCard(
         modifier = modifier.then(
             if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
         ),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, SolleGray200),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         content()
@@ -253,10 +279,11 @@ fun TrimesterSelectorRow(
                 onClick = { onSelect(value) },
                 modifier = Modifier
                     .weight(1f)
+                    .heightIn(min = 48.dp)
                     .testTag("trimester_tab_$value"),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selected) SolleRed700 else SolleGray100,
-                    contentColor = if (selected) Color.White else SolleGray800,
+                    containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 ),
                 shape = RoundedCornerShape(10.dp),
             ) {
@@ -283,7 +310,9 @@ fun ConfirmActionDialog(
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = confirmColor),
-                modifier = Modifier.testTag("confirm_dialog_ok"),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("confirm_dialog_ok"),
             ) {
                 Text(confirmLabel)
             }
@@ -291,7 +320,9 @@ fun ConfirmActionDialog(
         dismissButton = {
             OutlinedButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag("confirm_dialog_cancel"),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("confirm_dialog_cancel"),
             ) {
                 Text("Annuler")
             }

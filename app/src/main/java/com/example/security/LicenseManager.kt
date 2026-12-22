@@ -6,18 +6,14 @@ import java.math.BigInteger
 import java.nio.charset.StandardCharsets
 import java.security.AlgorithmParameters
 import java.security.KeyFactory
-import java.security.SecureRandom
 import java.security.Signature
-import java.security.interfaces.ECPrivateKey
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.ECParameterSpec
 import java.security.spec.ECPoint
-import java.security.spec.ECPrivateKeySpec
 import java.security.spec.ECPublicKeySpec
 import java.text.SimpleDateFormat
 import java.util.Base64
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -34,14 +30,9 @@ sealed interface LicenseCheckResult {
     data class Error(val reason: String, val message: String) : LicenseCheckResult
 }
 
-data class GeneratedLicense(
-    val code: String,
-    val payload: LicensePayload,
-)
-
 object LicenseManager {
-    private const val PUB_X_B64 = "ImOdnXUyhHoeN1bXc_XU1nA2Zso6P8CXg9ELInzq6kw"
-    private const val PUB_Y_B64 = "M5VFYihqO9kEO7EwqIZlugYHy09AjgPSMnsAAwEODhQ"
+    private const val MASTER_PUB_X = "ImOdnXUyhHoeN1bXc_XU1nA2Zso6P8CXg9ELInzq6kw"
+    private const val MASTER_PUB_Y = "M5VFYihqO9kEO7EwqIZlugYHy09AjgPSMnsAAwEODhQ"
     private const val PREFIX = "KZ1"
     private const val MAX_CODE_LENGTH = 1200
 
@@ -65,8 +56,8 @@ object LicenseManager {
     }
 
     private fun loadPublicKey(): ECPublicKey {
-        val x = BigInteger(1, fromBase64Url(PUB_X_B64))
-        val y = BigInteger(1, fromBase64Url(PUB_Y_B64))
+        val x = BigInteger(1, fromBase64Url(MASTER_PUB_X))
+        val y = BigInteger(1, fromBase64Url(MASTER_PUB_Y))
         val pubSpec = ECPublicKeySpec(ECPoint(x, y), p256Spec())
         return KeyFactory.getInstance("EC").generatePublic(pubSpec) as ECPublicKey
     }
@@ -133,80 +124,6 @@ object LicenseManager {
         }
 
         return LicenseCheckResult.Ok(payload)
-    }
-
-    fun importAdminKey(jwkText: String): ECPrivateKey {
-        val obj = try {
-            JSONObject(jwkText)
-        } catch (_: Exception) {
-            throw IllegalArgumentException("Le fichier de clé n’est pas un JSON valide.")
-        }
-        if (obj.optString("kty") != "EC" || obj.optString("crv") != "P-256" || !obj.has("d")) {
-            throw IllegalArgumentException("Ce fichier n’est pas une clé privée de licence.")
-        }
-        if (obj.optString("x") != PUB_X_B64 || obj.optString("y") != PUB_Y_B64) {
-            throw IllegalArgumentException("Cette clé ne correspond pas à cette application.")
-        }
-        val dBytes = fromBase64Url(obj.getString("d"))
-        val privSpec = ECPrivateKeySpec(BigInteger(1, dBytes), p256Spec())
-        val privKey = KeyFactory.getInstance("EC").generatePrivate(privSpec) as ECPrivateKey
-
-        val probe = "kizambo-key-check".toByteArray(StandardCharsets.UTF_8)
-        val signer = Signature.getInstance("SHA256withECDSA")
-        signer.initSign(privKey)
-        signer.update(probe)
-        val sig = signer.sign()
-
-        val verifier = Signature.getInstance("SHA256withECDSA")
-        verifier.initVerify(loadPublicKey())
-        verifier.update(probe)
-        if (!verifier.verify(sig)) {
-            throw IllegalArgumentException("Clé privée incohérente avec la clé publique.")
-        }
-        return privKey
-    }
-
-    fun generateLicenseCode(
-        privateKey: ECPrivateKey,
-        school: String,
-        months: Int,
-        nowMs: Long = System.currentTimeMillis(),
-    ): GeneratedLicense {
-        val name = school.replace(Regex("\\s+"), " ").trim()
-        require(name.length in 2..100) { "Le nom doit contenir entre 2 et 100 caractères." }
-        require(months in 0..120) { "Durée invalide." }
-
-        val idBytes = ByteArray(6)
-        SecureRandom().nextBytes(idBytes)
-        val id = idBytes.joinToString("") { "%02x".format(it) }
-        val iat = nowMs / 1000L
-        val exp = if (months > 0) {
-            val cal = Calendar.getInstance().apply {
-                timeInMillis = nowMs
-                add(Calendar.MONTH, months)
-            }
-            cal.timeInMillis / 1000L
-        } else {
-            0L
-        }
-
-        val payload = LicensePayload(v = 1, id = id, school = name, iat = iat, exp = exp)
-        val payloadJson = JSONObject().apply {
-            put("v", 1)
-            put("id", payload.id)
-            put("school", payload.school)
-            put("iat", payload.iat)
-            put("exp", payload.exp)
-        }.toString()
-        val payloadBytes = payloadJson.toByteArray(StandardCharsets.UTF_8)
-
-        val signer = Signature.getInstance("SHA256withECDSA")
-        signer.initSign(privateKey)
-        signer.update(payloadBytes)
-        val rawSig = derToRaw64(signer.sign())
-
-        val code = "$PREFIX.${toBase64Url(payloadBytes)}.${toBase64Url(rawSig)}"
-        return GeneratedLicense(code = code, payload = payload)
     }
 
     // Converts IEEE P1363 raw 64-byte (r||s) to ASN.1 DER for Java ECDSA verification

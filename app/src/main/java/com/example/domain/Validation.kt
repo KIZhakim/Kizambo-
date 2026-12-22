@@ -10,12 +10,13 @@ import java.time.LocalDate
 
 object Validation {
     private val imageDataUrlRegex = Regex("^data:image/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/]+=*$")
+    private val localImageRefRegex = Regex("^local://[A-Za-z0-9_.-]+$")
     private val isoDateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
     private const val MAX_IMAGE_LENGTH = 6_000_000
 
     fun safeImageUrl(value: String?): String? {
         if (value.isNullOrEmpty() || value.length > MAX_IMAGE_LENGTH) return null
-        return if (imageDataUrlRegex.matches(value)) value else null
+        return if (imageDataUrlRegex.matches(value) || localImageRefRegex.matches(value)) value else null
     }
 
     fun isValidIsoDate(value: String?): Boolean {

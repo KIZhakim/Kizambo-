@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -44,14 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.SolleCard
-import com.example.ui.theme.SolleGray50
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray600
-import com.example.ui.theme.SolleGray800
-import com.example.ui.theme.SolleGray900
-import com.example.ui.theme.SolleRed50
 import com.example.ui.theme.SolleRed600
-import com.example.ui.theme.SolleRed700
 import com.example.ui.theme.SolleRed800
 
 private data class PrivacySection(
@@ -115,7 +109,7 @@ fun PrivacyScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SolleGray50)
+            .background(MaterialTheme.colorScheme.background)
             .then(if (!embedded) Modifier.windowInsetsPadding(WindowInsets.safeDrawing) else Modifier),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -128,7 +122,12 @@ fun PrivacyScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!embedded && onBack != null) {
-                TextButton(onClick = onBack, modifier = Modifier.testTag("privacy_back_button")) {
+                TextButton(
+                    onClick = onBack,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("privacy_back_button"),
+                ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Retour")
@@ -153,12 +152,12 @@ fun PrivacyScreen(
                     "Politique de confidentialité",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
-                    color = SolleGray900,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
                     "Mise à jour : 14 décembre 2026",
                     style = MaterialTheme.typography.bodySmall,
-                    color = SolleGray500,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -175,14 +174,23 @@ fun PrivacyScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(SolleRed50),
+                                .background(MaterialTheme.colorScheme.errorContainer),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(sec.icon, contentDescription = null, tint = SolleRed700, modifier = Modifier.size(20.dp))
+                            Icon(sec.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(sec.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SolleGray800)
-                            Text(sec.body, style = MaterialTheme.typography.bodySmall, color = SolleGray600)
+                            Text(
+                                sec.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                sec.body,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                     }
                 }
@@ -192,8 +200,10 @@ fun PrivacyScreen(
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Button(
                         onClick = onBack,
-                        colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
-                        modifier = Modifier.testTag("privacy_embedded_back_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("privacy_embedded_back_button"),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))

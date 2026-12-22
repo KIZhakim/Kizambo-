@@ -31,12 +31,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EditNote
@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.EventBusy
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Policy
@@ -59,6 +58,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.PermanentDrawerSheet
@@ -66,7 +68,6 @@ import androidx.compose.material3.PermanentNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -74,9 +75,11 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,6 +92,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.export.PendingExportFile
@@ -96,8 +100,7 @@ import com.example.security.LicensePayload
 import com.example.ui.AuthState
 import com.example.ui.MainViewModel
 import com.example.ui.SolleRoute
-import com.example.ui.components.ConfirmActionDialog
-import com.example.ui.screens.AdminScreen
+import com.example.ui.components.SolleCard
 import com.example.ui.screens.AnnualBulletinsScreen
 import com.example.ui.screens.AttendanceDailyScreen
 import com.example.ui.screens.AttendanceSummaryScreen
@@ -117,18 +120,14 @@ import com.example.ui.screens.PdfReportsScreen
 import com.example.ui.screens.PrivacyScreen
 import com.example.ui.screens.RankingScreen
 import com.example.ui.screens.StudentsScreen
-import com.example.ui.theme.SolleGray50
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
 import com.example.ui.theme.SolleGreen600
-import com.example.ui.theme.SolleRed50
 import com.example.ui.theme.SolleRed700
 import com.example.ui.theme.SolleRed900
 import com.example.ui.theme.SolleTheme
 import com.example.ui.theme.SolleYellow400
 import kotlinx.coroutines.launch
 
-private enum class UnauthSubView { Login, Privacy, Admin }
+private enum class UnauthSubView { Login, Privacy }
 
 private data class DrawerNavItem(
     val route: SolleRoute,
@@ -139,6 +138,13 @@ private data class DrawerNavItem(
 private data class DrawerSection(
     val title: String,
     val items: List<DrawerNavItem>,
+)
+
+private val BOTTOM_NAV_ITEMS = listOf(
+    DrawerNavItem(SolleRoute.Dashboard, "Accueil", Icons.Default.Dashboard),
+    DrawerNavItem(SolleRoute.Students, "Élèves", Icons.Default.Groups),
+    DrawerNavItem(SolleRoute.AttendanceDaily, "Appel", Icons.Default.EventAvailable),
+    DrawerNavItem(SolleRoute.Grades, "Notes", Icons.Default.EditNote),
 )
 
 private val DRAWER_SECTIONS = listOf(
@@ -152,53 +158,29 @@ private val DRAWER_SECTIONS = listOf(
         ),
     ),
     DrawerSection(
-        "Présences",
+        "Suivi quotidien",
         listOf(
             DrawerNavItem(SolleRoute.AttendanceDaily, "Appel du jour", Icons.Default.EventAvailable),
             DrawerNavItem(SolleRoute.AttendanceSummary, "Bilan des absences", Icons.Default.EventBusy),
+            DrawerNavItem(SolleRoute.Grades, "Saisie des notes", Icons.Default.EditNote),
         ),
     ),
     DrawerSection(
-        "Trimestre 1",
+        "Résultats & Rapports",
         listOf(
-            DrawerNavItem(SolleRoute.GradesT1, "Saisie des notes T1", Icons.Default.EditNote),
-            DrawerNavItem(SolleRoute.BulletinsT1, "Bulletins T1", Icons.Default.ReceiptLong),
-            DrawerNavItem(SolleRoute.DisciplineReportT1, "Rapports T1", Icons.Default.Assessment),
-            DrawerNavItem(SolleRoute.RankingT1, "Classement T1", Icons.Default.EmojiEvents),
-        ),
-    ),
-    DrawerSection(
-        "Trimestre 2",
-        listOf(
-            DrawerNavItem(SolleRoute.GradesT2, "Saisie des notes T2", Icons.Default.EditNote),
-            DrawerNavItem(SolleRoute.BulletinsT2, "Bulletins T2", Icons.Default.ReceiptLong),
-            DrawerNavItem(SolleRoute.DisciplineReportT2, "Rapports T2", Icons.Default.Assessment),
-            DrawerNavItem(SolleRoute.RankingT2, "Classement T2", Icons.Default.EmojiEvents),
-        ),
-    ),
-    DrawerSection(
-        "Trimestre 3",
-        listOf(
-            DrawerNavItem(SolleRoute.GradesT3, "Saisie des notes T3", Icons.Default.EditNote),
-            DrawerNavItem(SolleRoute.BulletinsT3, "Bulletins T3", Icons.Default.ReceiptLong),
-            DrawerNavItem(SolleRoute.DisciplineReportT3, "Rapports T3", Icons.Default.Assessment),
-            DrawerNavItem(SolleRoute.RankingT3, "Classement T3", Icons.Default.EmojiEvents),
-        ),
-    ),
-    DrawerSection(
-        "Bilan & Documents",
-        listOf(
+            DrawerNavItem(SolleRoute.Bulletins, "Bulletins trimestriels", Icons.Default.ReceiptLong),
+            DrawerNavItem(SolleRoute.DisciplineReport, "Rapports par matière", Icons.Default.Assessment),
+            DrawerNavItem(SolleRoute.Ranking, "Classement", Icons.Default.EmojiEvents),
             DrawerNavItem(SolleRoute.AnnualBulletins, "Bulletins annuels", Icons.Default.School),
-            DrawerNavItem(SolleRoute.RankingAnnual, "Classement annuel", Icons.Default.EmojiEvents),
             DrawerNavItem(SolleRoute.PdfReports, "Rapports PDF & Excel", Icons.Default.PictureAsPdf),
+        ),
+    ),
+    DrawerSection(
+        "Administration & Système",
+        listOf(
             DrawerNavItem(SolleRoute.OfficialHub, "Docs officiels", Icons.Default.Badge),
             DrawerNavItem(SolleRoute.OfficialDocuments, "Certificats & Fiches", Icons.Default.Description),
             DrawerNavItem(SolleRoute.IdCards, "Cartes scolaires", Icons.Default.CreditCard),
-        ),
-    ),
-    DrawerSection(
-        "Système",
-        listOf(
             DrawerNavItem(SolleRoute.BackupRestore, "Sauvegarde & Restauration", Icons.Default.Backup),
             DrawerNavItem(SolleRoute.Privacy, "Confidentialité", Icons.Default.Policy),
         ),
@@ -220,16 +202,18 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun SolleRootApp(vm: MainViewModel = viewModel()) {
     val authState by vm.authState.collectAsStateWithLifecycle()
-    val adminHistory by vm.adminHistory.collectAsStateWithLifecycle()
-    var unauthView by remember { mutableStateOf(UnauthSubView.Login) }
+    var unauthViewName by rememberSaveable { mutableStateOf(UnauthSubView.Login.name) }
+    val unauthView = runCatching { UnauthSubView.valueOf(unauthViewName) }.getOrDefault(UnauthSubView.Login)
 
     when (val state = authState) {
         AuthState.Loading -> {
             Box(
-                modifier = Modifier.fillMaxSize().background(SolleGray50),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator(color = SolleRed700)
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
         }
         is AuthState.Unauthenticated -> {
@@ -237,18 +221,11 @@ private fun SolleRootApp(vm: MainViewModel = viewModel()) {
                 UnauthSubView.Login -> LoginScreen(
                     initialError = state.errorMessage,
                     onActivate = { code -> vm.activateWithCode(code) },
-                    onOpenPrivacy = { unauthView = UnauthSubView.Privacy },
-                    onOpenAdmin = { unauthView = UnauthSubView.Admin },
+                    onOpenPrivacy = { unauthViewName = UnauthSubView.Privacy.name },
                 )
                 UnauthSubView.Privacy -> PrivacyScreen(
                     embedded = false,
-                    onBack = { unauthView = UnauthSubView.Login },
-                )
-                UnauthSubView.Admin -> AdminScreen(
-                    history = adminHistory,
-                    onAddHistory = { rec -> vm.repo.prefs.addIssuedCode(rec) },
-                    onClearHistory = { vm.repo.prefs.clearAdminHistory() },
-                    onBack = { unauthView = UnauthSubView.Login },
+                    onBack = { unauthViewName = UnauthSubView.Login.name },
                 )
             }
         }
@@ -278,9 +255,14 @@ private fun AuthenticatedShell(
     val officialUnlocked by vm.officialDocsUnlocked.collectAsStateWithLifecycle()
     val pinLockedUntil by vm.pinLockedUntilMs.collectAsStateWithLifecycle()
     val pinError by vm.pinError.collectAsStateWithLifecycle()
+    val exportingLabel by vm.exportingLabel.collectAsStateWithLifecycle()
 
-    var currentRoute by remember { mutableStateOf(SolleRoute.Dashboard) }
-    var showDeactivateDialog by remember { mutableStateOf(false) }
+    var currentRouteName by rememberSaveable { mutableStateOf(SolleRoute.Dashboard.name) }
+    val currentRoute = runCatching { SolleRoute.valueOf(currentRouteName) }.getOrDefault(SolleRoute.Dashboard)
+    val navigateTo: (SolleRoute) -> Unit = { route -> currentRouteName = route.name }
+
+    var selectedTrimester by rememberSaveable { mutableIntStateOf(1) }
+    var rankingTrimester by rememberSaveable { mutableIntStateOf(1) }
     var pendingSave by remember { mutableStateOf<PendingExportFile?>(null) }
 
     val saveDocLauncher = rememberLauncherForActivityResult(
@@ -321,10 +303,11 @@ private fun AuthenticatedShell(
 
     if (currentRoute != SolleRoute.Dashboard) {
         BackHandler {
-            currentRoute = when (currentRoute) {
+            val next = when (currentRoute) {
                 SolleRoute.OfficialDocuments, SolleRoute.IdCards -> SolleRoute.OfficialHub
                 else -> SolleRoute.Dashboard
             }
+            navigateTo(next)
         }
     }
 
@@ -339,22 +322,18 @@ private fun AuthenticatedShell(
             license = license,
             currentRoute = currentRoute,
             onSelect = { route ->
-                currentRoute = route
+                navigateTo(route)
                 if (closeOnNav) {
                     scope.launch { drawerState.close() }
                 }
             },
-            onRequestDeactivate = {
-                if (closeOnNav) scope.launch { drawerState.close() }
-                showDeactivateDialog = true
-            },
         )
     }
 
-    val screenContent: @Composable (Boolean) -> Unit = { showMenuButton ->
+    val screenContent: @Composable (Boolean) -> Unit = { showCompactNav ->
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
-            containerColor = SolleGray50,
+            containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
@@ -365,7 +344,7 @@ private fun AuthenticatedShell(
                         }
                     },
                     navigationIcon = {
-                        if (showMenuButton) {
+                        if (showCompactNav) {
                             IconButton(
                                 onClick = { scope.launch { drawerState.open() } },
                                 modifier = Modifier.testTag("drawer_menu_button"),
@@ -381,6 +360,32 @@ private fun AuthenticatedShell(
                     ),
                 )
             },
+            bottomBar = {
+                if (showCompactNav) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 4.dp,
+                    ) {
+                        BOTTOM_NAV_ITEMS.forEach { item ->
+                            val selected = currentRoute == item.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateTo(item.route) },
+                                icon = { Icon(item.icon, contentDescription = item.label) },
+                                label = { Text(item.label, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                                modifier = Modifier.testTag("bottom_nav_${item.route.name}"),
+                            )
+                        }
+                    }
+                }
+            },
         ) { innerPadding ->
             Box(
                 modifier = Modifier
@@ -389,12 +394,15 @@ private fun AuthenticatedShell(
             ) {
                 when (currentRoute) {
                     SolleRoute.Dashboard -> DashboardScreen(
+                        license = license,
                         establishment = establishment,
                         disciplines = disciplines,
                         students = students,
                         grades = grades,
+                        attendances = attendances,
+                        selectedTrimester = selectedTrimester,
                         daysSinceExport = daysSinceExport,
-                        onNavigate = { currentRoute = it },
+                        onNavigate = navigateTo,
                     )
                     SolleRoute.Establishment -> EstablishmentScreen(
                         establishment = establishment,
@@ -425,20 +433,56 @@ private fun AuthenticatedShell(
                         students = students,
                         attendances = attendances,
                     )
-                    SolleRoute.GradesT1 -> GradeEntryScreen(1, disciplines, students, grades, vm::saveGrades, vm::pdfGradeEntry)
-                    SolleRoute.GradesT2 -> GradeEntryScreen(2, disciplines, students, grades, vm::saveGrades, vm::pdfGradeEntry)
-                    SolleRoute.GradesT3 -> GradeEntryScreen(3, disciplines, students, grades, vm::saveGrades, vm::pdfGradeEntry)
-                    SolleRoute.BulletinsT1 -> BulletinsScreen(1, students, disciplines, grades, attendances, vm::pdfAllBulletins, vm::pdfOneBulletin, vm::shareOneBulletinWhatsApp)
-                    SolleRoute.BulletinsT2 -> BulletinsScreen(2, students, disciplines, grades, attendances, vm::pdfAllBulletins, vm::pdfOneBulletin, vm::shareOneBulletinWhatsApp)
-                    SolleRoute.BulletinsT3 -> BulletinsScreen(3, students, disciplines, grades, attendances, vm::pdfAllBulletins, vm::pdfOneBulletin, vm::shareOneBulletinWhatsApp)
-                    SolleRoute.DisciplineReportT1 -> DisciplineReportScreen(1, disciplines, students, grades, vm::pdfDisciplineReport, vm::pdfAllDisciplineReports, vm::pdfSynopticDiscipline)
-                    SolleRoute.DisciplineReportT2 -> DisciplineReportScreen(2, disciplines, students, grades, vm::pdfDisciplineReport, vm::pdfAllDisciplineReports, vm::pdfSynopticDiscipline)
-                    SolleRoute.DisciplineReportT3 -> DisciplineReportScreen(3, disciplines, students, grades, vm::pdfDisciplineReport, vm::pdfAllDisciplineReports, vm::pdfSynopticDiscipline)
-                    SolleRoute.RankingT1 -> RankingScreen(1, students, disciplines, grades, { vm.pdfRanking(1) }, { vm.exportRankingXlsx(1) })
-                    SolleRoute.RankingT2 -> RankingScreen(2, students, disciplines, grades, { vm.pdfRanking(2) }, { vm.exportRankingXlsx(2) })
-                    SolleRoute.RankingT3 -> RankingScreen(3, students, disciplines, grades, { vm.pdfRanking(3) }, { vm.exportRankingXlsx(3) })
-                    SolleRoute.RankingAnnual -> RankingScreen(0, students, disciplines, grades, vm::pdfAnnualRanking, vm::exportAnnualRankingXlsx)
-                    SolleRoute.AnnualBulletins -> AnnualBulletinsScreen(students, disciplines, grades, vm::pdfAllAnnualBulletins, vm::pdfAnnualBulletin)
+                    SolleRoute.Grades -> GradeEntryScreen(
+                        trimester = selectedTrimester,
+                        onSelectTrimester = { selectedTrimester = it },
+                        disciplines = disciplines,
+                        students = students,
+                        grades = grades,
+                        onSaveGrades = vm::saveGrades,
+                        onExportPdf = vm::pdfGradeEntry,
+                    )
+                    SolleRoute.Bulletins -> BulletinsScreen(
+                        trimester = selectedTrimester,
+                        onSelectTrimester = { selectedTrimester = it },
+                        students = students,
+                        disciplines = disciplines,
+                        grades = grades,
+                        attendances = attendances,
+                        onDownloadAll = vm::pdfAllBulletins,
+                        onDownloadOne = vm::pdfOneBulletin,
+                        onShareWhatsApp = vm::shareOneBulletinWhatsApp,
+                    )
+                    SolleRoute.DisciplineReport -> DisciplineReportScreen(
+                        trimester = selectedTrimester,
+                        onSelectTrimester = { selectedTrimester = it },
+                        disciplines = disciplines,
+                        students = students,
+                        grades = grades,
+                        onPdfOne = vm::pdfDisciplineReport,
+                        onPdfAll = vm::pdfAllDisciplineReports,
+                        onPdfSynoptic = vm::pdfSynopticDiscipline,
+                    )
+                    SolleRoute.Ranking -> RankingScreen(
+                        trimester = rankingTrimester,
+                        onSelectTrimester = { rankingTrimester = it },
+                        students = students,
+                        disciplines = disciplines,
+                        grades = grades,
+                        onExportPdf = {
+                            if (rankingTrimester == 0) vm.pdfAnnualRanking() else vm.pdfRanking(rankingTrimester)
+                        },
+                        onExportExcel = {
+                            if (rankingTrimester == 0) vm.exportAnnualRankingXlsx() else vm.exportRankingXlsx(rankingTrimester)
+                        },
+                    )
+                    SolleRoute.AnnualBulletins -> AnnualBulletinsScreen(
+                        students = students,
+                        disciplines = disciplines,
+                        grades = grades,
+                        onDownloadAll = vm::pdfAllAnnualBulletins,
+                        onDownloadOne = vm::pdfAnnualBulletin,
+                    )
                     SolleRoute.PdfReports -> PdfReportsScreen(
                         students = students,
                         disciplines = disciplines,
@@ -466,8 +510,8 @@ private fun AuthenticatedShell(
                         } else {
                             when (currentRoute) {
                                 SolleRoute.OfficialHub -> OfficialHubScreen(
-                                    onOpenDocuments = { currentRoute = SolleRoute.OfficialDocuments },
-                                    onOpenIdCards = { currentRoute = SolleRoute.IdCards },
+                                    onOpenDocuments = { navigateTo(SolleRoute.OfficialDocuments) },
+                                    onOpenIdCards = { navigateTo(SolleRoute.IdCards) },
                                 )
                                 SolleRoute.OfficialDocuments -> OfficialDocumentsScreen(
                                     establishment = establishment,
@@ -499,8 +543,30 @@ private fun AuthenticatedShell(
                     )
                     SolleRoute.Privacy -> PrivacyScreen(
                         embedded = true,
-                        onBack = { currentRoute = SolleRoute.Dashboard },
+                        onBack = { navigateTo(SolleRoute.Dashboard) },
                     )
+                }
+            }
+        }
+    }
+
+    if (exportingLabel != null) {
+        Dialog(onDismissRequest = {}) {
+            SolleCard(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("Génération en cours...", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(
+                            exportingLabel!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -511,7 +577,10 @@ private fun AuthenticatedShell(
         if (isExpanded) {
             PermanentNavigationDrawer(
                 drawerContent = {
-                    PermanentDrawerSheet(modifier = Modifier.width(280.dp)) {
+                    PermanentDrawerSheet(
+                        modifier = Modifier.width(280.dp),
+                        drawerContainerColor = MaterialTheme.colorScheme.surface,
+                    ) {
                         drawerContent(false)
                     }
                 },
@@ -522,7 +591,10 @@ private fun AuthenticatedShell(
             ModalNavigationDrawer(
                 drawerState = drawerState,
                 drawerContent = {
-                    ModalDrawerSheet(modifier = Modifier.width(300.dp)) {
+                    ModalDrawerSheet(
+                        modifier = Modifier.width(300.dp),
+                        drawerContainerColor = MaterialTheme.colorScheme.surface,
+                    ) {
                         drawerContent(true)
                     }
                 },
@@ -531,19 +603,6 @@ private fun AuthenticatedShell(
             }
         }
     }
-
-    if (showDeactivateDialog) {
-        ConfirmActionDialog(
-            title = "Désactiver la licence",
-            message = "Voulez-vous vraiment désactiver le code d'activation sur cet appareil ? Vos données locales seront conservées.",
-            confirmLabel = "Désactiver",
-            onConfirm = {
-                showDeactivateDialog = false
-                vm.deactivateLicense()
-            },
-            onDismiss = { showDeactivateDialog = false },
-        )
-    }
 }
 
 @Composable
@@ -551,7 +610,6 @@ private fun SolleDrawerContent(
     license: LicensePayload,
     currentRoute: SolleRoute,
     onSelect: (SolleRoute) -> Unit,
-    onRequestDeactivate: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -597,7 +655,7 @@ private fun SolleDrawerContent(
             Text(
                 text = section.title.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
-                color = SolleGray500,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             )
@@ -609,24 +667,17 @@ private fun SolleDrawerContent(
                     selected = selected,
                     onClick = { onSelect(item.route) },
                     colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = SolleRed50,
-                        selectedIconColor = SolleRed700,
-                        selectedTextColor = SolleRed700,
-                        unselectedIconColor = SolleGray800,
-                        unselectedTextColor = SolleGray800,
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurface,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurface,
                     ),
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).testTag("nav_${item.route.name}"),
                 )
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         }
-
-        NavigationDrawerItem(
-            label = { Text("Désactiver la licence", color = SolleRed700, fontWeight = FontWeight.SemiBold) },
-            icon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = SolleRed700) },
-            selected = false,
-            onClick = onRequestDeactivate,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp).testTag("nav_deactivate_license"),
-        )
+        Spacer(Modifier.height(12.dp))
     }
 }

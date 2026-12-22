@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -285,7 +286,7 @@ fun ImageCropperDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = SolleGray700),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.testTag("cropper_rotate_button"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("cropper_rotate_button"),
                     ) {
                         Icon(Icons.Default.RotateRight, contentDescription = "Rotation", modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
@@ -302,7 +303,7 @@ fun ImageCropperDialog(
                             onClick = onRetake,
                             colors = ButtonDefaults.buttonColors(containerColor = SolleGray700),
                             shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.testTag("cropper_retake_button"),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("cropper_retake_button"),
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
@@ -325,7 +326,7 @@ fun ImageCropperDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.testTag("cropper_confirm_button"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("cropper_confirm_button"),
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
@@ -335,7 +336,7 @@ fun ImageCropperDialog(
                         onClick = onCancel,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4B5563)),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.testTag("cropper_cancel_button"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("cropper_cancel_button"),
                     ) {
                         Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))

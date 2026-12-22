@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import android.content.Context
 import androidx.room.withTransaction
 import com.example.data.db.AttendanceEntity
 import com.example.data.db.DisciplineEntity
@@ -9,19 +10,23 @@ import com.example.data.db.SnapshotHeader
 import com.example.data.db.SolleDatabase
 import com.example.data.db.StudentEntity
 import com.example.data.db.newUid
-import com.example.data.prefs.IssuedCodeRecord
+import com.example.data.media.ImageFileStore
 import com.example.data.prefs.PreferencesManager
 import com.example.domain.Validation
 import com.example.security.BackupManager
 import com.example.security.ParsedBackupData
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 class SolleRepository(
+    context: Context,
     private val db: SolleDatabase,
     val prefs: PreferencesManager,
 ) {
-    val backupManager = BackupManager(db)
+    private val appContext = context.applicationContext
+    val backupManager = BackupManager(appContext, db)
 
     val establishmentFlow: Flow<EstablishmentEntity?> = db.establishmentDao().observeEstablishment()
     val disciplinesFlow: Flow<List<DisciplineEntity>> = db.disciplineDao().observeAll()
@@ -30,11 +35,45 @@ class SolleRepository(
     val attendancesFlow: Flow<List<AttendanceEntity>> = db.attendanceDao().observeAll()
     val snapshotsFlow: Flow<List<SnapshotHeader>> = db.snapshotDao().observeHeaders()
     val lastExportIsoFlow: Flow<String?> = prefs.lastExportIsoFlow
-    val adminHistoryFlow: Flow<List<IssuedCodeRecord>> = prefs.adminHistoryFlow
+
+    suspend fun migrateLegacyImagesToFiles() = withContext(Dispatchers.IO) {
+        runCatching {
+            val est = db.establishmentDao().getEstablishmentOnce()
+            if (est != null) {
+                val logoNeedsMove = est.logoUrl?.startsWith("data:image/") == true
+                val sigNeedsMove = est.signatureUrl?.startsWith("data:image/") == true
+                if (logoNeedsMove || sigNeedsMove) {
+                    val newLogo = if (logoNeedsMove) ImageFileStore.materializeToLocalFile(appContext, est.logoUrl) else est.logoUrl
+                    val newSig = if (sigNeedsMove) ImageFileStore.materializeToLocalFile(appContext, est.signatureUrl) else est.signatureUrl
+                    db.establishmentDao().upsert(est.copy(logoUrl = newLogo, signatureUrl = newSig))
+                }
+            }
+            val students = db.studentDao().getAllOnce()
+            students.forEach { st ->
+                if (st.photoUrl?.startsWith("data:image/") == true) {
+                    val localPhoto = ImageFileStore.materializeToLocalFile(appContext, st.photoUrl)
+                    db.studentDao().update(st.copy(photoUrl = localPhoto))
+                }
+            }
+        }
+    }
 
     suspend fun saveEstablishment(establishment: EstablishmentEntity) {
-        val clean = Validation.sanitizeEstablishment(establishment)
+        val old = db.establishmentDao().getEstablishmentOnce()
+        val withLocalFiles = withContext(Dispatchers.IO) {
+            establishment.copy(
+                logoUrl = ImageFileStore.materializeToLocalFile(appContext, establishment.logoUrl),
+                signatureUrl = ImageFileStore.materializeToLocalFile(appContext, establishment.signatureUrl),
+            )
+        }
+        val clean = Validation.sanitizeEstablishment(withLocalFiles)
         db.establishmentDao().upsert(clean)
+        if (old?.logoUrl != null && old.logoUrl != clean.logoUrl) {
+            ImageFileStore.deleteIfLocal(appContext, old.logoUrl)
+        }
+        if (old?.signatureUrl != null && old.signatureUrl != clean.signatureUrl) {
+            ImageFileStore.deleteIfLocal(appContext, old.signatureUrl)
+        }
     }
 
     suspend fun addDiscipline(name: String, coefficient: Int, displayOrder: Int): DisciplineEntity {
@@ -63,22 +102,36 @@ class SolleRepository(
     }
 
     suspend fun addStudent(student: StudentEntity): StudentEntity {
-        val clean = Validation.sanitizeStudent(student.copy(id = student.id.ifBlank { newUid() }))
+        val localPhoto = withContext(Dispatchers.IO) {
+            ImageFileStore.materializeToLocalFile(appContext, student.photoUrl)
+        }
+        val clean = Validation.sanitizeStudent(
+            student.copy(id = student.id.ifBlank { newUid() }, photoUrl = localPhoto),
+        )
         db.studentDao().insert(clean)
         return clean
     }
 
     suspend fun updateStudent(student: StudentEntity) {
-        val clean = Validation.sanitizeStudent(student)
+        val prev = db.studentDao().getAllOnce().find { it.id == student.id }
+        val localPhoto = withContext(Dispatchers.IO) {
+            ImageFileStore.materializeToLocalFile(appContext, student.photoUrl)
+        }
+        val clean = Validation.sanitizeStudent(student.copy(photoUrl = localPhoto))
         db.studentDao().update(clean)
+        if (prev?.photoUrl != null && prev.photoUrl != clean.photoUrl) {
+            ImageFileStore.deleteIfLocal(appContext, prev.photoUrl)
+        }
     }
 
     suspend fun deleteStudent(id: String) {
+        val prev = db.studentDao().getAllOnce().find { it.id == id }
         db.withTransaction {
             db.gradeDao().deleteByStudent(id)
             db.attendanceDao().deleteByStudent(id)
             db.studentDao().deleteById(id)
         }
+        ImageFileStore.deleteIfLocal(appContext, prev?.photoUrl)
     }
 
     suspend fun saveGradesForTrimester(
@@ -161,5 +214,6 @@ class SolleRepository(
             db.disciplineDao().clear()
             db.establishmentDao().clear()
         }
+        ImageFileStore.clearAll(appContext)
     }
 }

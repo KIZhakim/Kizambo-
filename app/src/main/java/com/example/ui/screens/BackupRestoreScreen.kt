@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -230,10 +231,10 @@ fun BackupRestoreScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.History, contentDescription = null, tint = SolleGray800)
+                        Icon(Icons.Default.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
                         Column {
                             Text("Copies internes (${snapshots.size}/7)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                            Text("Sauvegardes locales automatiques", style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                            Text("Sauvegardes locales automatiques", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     OutlinedButton(
@@ -341,10 +342,14 @@ fun BackupRestoreScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = SolleBlue600),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Déchiffrer") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { pendingEncryptedText = null }) { Text("Annuler") }
+                OutlinedButton(
+                    onClick = { pendingEncryptedText = null },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Annuler") }
             },
         )
     }
@@ -373,11 +378,15 @@ fun BackupRestoreScreen(
                             parsedToConfirm = null
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Restaurer") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { parsedToConfirm = null }) { Text("Annuler") }
+                OutlinedButton(
+                    onClick = { parsedToConfirm = null },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Annuler") }
             },
         )
     }

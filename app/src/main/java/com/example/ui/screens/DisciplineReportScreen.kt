@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,8 +49,7 @@ import com.example.domain.SchoolCalculations
 import com.example.ui.components.InfoBanner
 import com.example.ui.components.ScreenHeaderCard
 import com.example.ui.components.SolleCard
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
+import com.example.ui.components.TrimesterSelectorRow
 import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
 import com.example.ui.theme.SolleGreen700
@@ -61,6 +61,7 @@ import com.example.ui.theme.SolleYellow600
 @Composable
 fun DisciplineReportScreen(
     trimester: Int,
+    onSelectTrimester: (Int) -> Unit,
     disciplines: List<DisciplineEntity>,
     students: List<StudentEntity>,
     grades: List<GradeEntity>,
@@ -91,6 +92,14 @@ fun DisciplineReportScreen(
             )
         }
 
+        item {
+            TrimesterSelectorRow(
+                selectedTrimester = trimester,
+                onSelect = onSelectTrimester,
+                includeAnnual = false,
+            )
+        }
+
         if (stats.isEmpty()) {
             item {
                 InfoBanner(icon = Icons.Default.Info, text = "Aucune discipline disponible.")
@@ -103,13 +112,13 @@ fun DisciplineReportScreen(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(48.dp).testTag("disc_report_all_pdf"),
                     ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = SolleRed700, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Toutes (PDF)", maxLines = 1)
                     }
                     Button(
                         onClick = { onPdfSynoptic(trimester) },
-                        colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(48.dp).testTag("disc_report_synoptic_pdf"),
                     ) {
@@ -131,9 +140,10 @@ fun DisciplineReportScreen(
                             onClick = { selectedId = st.discipline.id },
                             label = { Text(st.discipline.name) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = SolleRed700,
-                                selectedLabelColor = Color.White,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                             ),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
@@ -187,12 +197,12 @@ fun DisciplineReportScreen(
                                     text = "${SchoolCalculations.formatRank(entry.rank)} — ${SchoolCalculations.formatStudentName(entry.student)}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = if (entry.student.sex == "F") SolleRed700 else SolleGray800,
+                                    color = if (entry.student.sex == "F") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
                                     text = "Points : ${SchoolCalculations.formatNote(entry.points)} (coef. ${stat.discipline.coefficient})",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = SolleGray500,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Surface(
@@ -215,9 +225,9 @@ fun DisciplineReportScreen(
 }
 
 @Composable
-private fun StatPairRow(label: String, value: String, valueColor: Color = SolleGray800) {
+private fun StatPairRow(label: String, value: String, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = valueColor)
     }
 }

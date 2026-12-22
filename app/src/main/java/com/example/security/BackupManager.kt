@@ -1,5 +1,6 @@
 package com.example.security
 
+import android.content.Context
 import androidx.room.withTransaction
 import com.example.data.db.AttendanceEntity
 import com.example.data.db.DisciplineEntity
@@ -10,6 +11,7 @@ import com.example.data.db.SnapshotEntity
 import com.example.data.db.SolleDatabase
 import com.example.data.db.StudentEntity
 import com.example.data.db.newUid
+import com.example.data.media.ImageFileStore
 import com.example.domain.Validation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,7 +41,10 @@ data class ParsedBackupData(
     val attendances: List<AttendanceEntity>,
 )
 
-class BackupManager(private val db: SolleDatabase) {
+class BackupManager(
+    private val appContext: Context,
+    private val db: SolleDatabase,
+) {
     companion object {
         const val BACKUP_VERSION = 3
         const val MAX_BACKUP_BYTES = 150 * 1024 * 1024
@@ -200,6 +205,16 @@ class BackupManager(private val db: SolleDatabase) {
     suspend fun restoreBackup(data: ParsedBackupData) = withContext(Dispatchers.IO) {
         createSnapshot("before-restore")
 
+        val oldRefs = buildSet {
+            db.establishmentDao().getEstablishmentOnce()?.let { e ->
+                e.logoUrl?.let(::add)
+                e.signatureUrl?.let(::add)
+            }
+            db.studentDao().getAllOnce().forEach { s ->
+                s.photoUrl?.let(::add)
+            }
+        }
+
         val discMap = mutableMapOf<String, String>()
         val stuMap = mutableMapOf<String, String>()
 
@@ -211,7 +226,8 @@ class BackupManager(private val db: SolleDatabase) {
         val newStudents = data.students.map { s ->
             val newId = newUid()
             if (s.id.isNotBlank()) stuMap[s.id] = newId
-            Validation.sanitizeStudent(s.copy(id = newId))
+            val localPhoto = ImageFileStore.materializeToLocalFile(appContext, s.photoUrl)
+            Validation.sanitizeStudent(s.copy(id = newId, photoUrl = localPhoto))
         }
         val newGrades = data.grades.mapNotNull { g ->
             val sid = stuMap[g.studentId] ?: return@mapNotNull null
@@ -223,7 +239,15 @@ class BackupManager(private val db: SolleDatabase) {
             Validation.sanitizeAttendance(a.copy(id = newUid(), studentId = sid))
         }
         val newEst = data.establishment?.let {
-            Validation.sanitizeEstablishment(it.copy(id = it.id.ifBlank { newUid() }))
+            val localLogo = ImageFileStore.materializeToLocalFile(appContext, it.logoUrl)
+            val localSig = ImageFileStore.materializeToLocalFile(appContext, it.signatureUrl)
+            Validation.sanitizeEstablishment(
+                it.copy(
+                    id = it.id.ifBlank { newUid() },
+                    logoUrl = localLogo,
+                    signatureUrl = localSig,
+                ),
+            )
         }
 
         db.withTransaction {
@@ -238,6 +262,13 @@ class BackupManager(private val db: SolleDatabase) {
             if (newGrades.isNotEmpty()) db.gradeDao().insertAll(newGrades)
             if (newAttendances.isNotEmpty()) db.attendanceDao().insertAll(newAttendances)
         }
+
+        val keptRefs = buildSet {
+            newEst?.logoUrl?.let(::add)
+            newEst?.signatureUrl?.let(::add)
+            newStudents.forEach { it.photoUrl?.let(::add) }
+        }
+        oldRefs.filter { it !in keptRefs }.forEach { ImageFileStore.deleteIfLocal(appContext, it) }
     }
 
     suspend fun createSnapshot(reason: String) = withContext(Dispatchers.IO) {
@@ -312,7 +343,7 @@ class BackupManager(private val db: SolleDatabase) {
     private fun establishmentToJson(e: EstablishmentEntity) = JSONObject().apply {
         put("id", e.id)
         put("name", e.name)
-        put("logo_url", e.logoUrl ?: JSONObject.NULL)
+        put("logo_url", ImageFileStore.toDataUrl(appContext, e.logoUrl) ?: JSONObject.NULL)
         put("address", e.address ?: JSONObject.NULL)
         put("phone", e.phone ?: JSONObject.NULL)
         put("school_year", e.schoolYear)
@@ -327,7 +358,7 @@ class BackupManager(private val db: SolleDatabase) {
         put("province", e.province ?: JSONObject.NULL)
         put("ceb", e.ceb ?: JSONObject.NULL)
         put("signature_city", e.signatureCity ?: JSONObject.NULL)
-        put("signature_url", e.signatureUrl ?: JSONObject.NULL)
+        put("signature_url", ImageFileStore.toDataUrl(appContext, e.signatureUrl) ?: JSONObject.NULL)
         put("health_enabled", e.healthEnabled)
     }
 
@@ -382,7 +413,7 @@ class BackupManager(private val db: SolleDatabase) {
         put("order_number", s.orderNumber ?: JSONObject.NULL)
         put("birth_place", s.birthPlace ?: JSONObject.NULL)
         put("observation", s.observation ?: JSONObject.NULL)
-        put("photo_url", s.photoUrl ?: JSONObject.NULL)
+        put("photo_url", ImageFileStore.toDataUrl(appContext, s.photoUrl) ?: JSONObject.NULL)
         put("father_name", s.fatherName ?: JSONObject.NULL)
         put("mother_name", s.motherName ?: JSONObject.NULL)
         put("father_profession", s.fatherProfession ?: JSONObject.NULL)

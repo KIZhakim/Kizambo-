@@ -41,8 +41,8 @@ import com.example.domain.SchoolCalculations
 import com.example.ui.components.InfoBanner
 import com.example.ui.components.ScreenHeaderCard
 import com.example.ui.components.SolleCard
+import com.example.ui.components.TrimesterSelectorRow
 import com.example.ui.theme.SolleGray100
-import com.example.ui.theme.SolleGray500
 import com.example.ui.theme.SolleGray800
 import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
@@ -56,6 +56,7 @@ import com.example.ui.theme.SolleYellow400
 @Composable
 fun RankingScreen(
     trimester: Int, // 1..3 for trimester, 0 for annual
+    onSelectTrimester: (Int) -> Unit,
     students: List<StudentEntity>,
     disciplines: List<DisciplineEntity>,
     grades: List<GradeEntity>,
@@ -95,6 +96,14 @@ fun RankingScreen(
             )
         }
 
+        item {
+            TrimesterSelectorRow(
+                selectedTrimester = trimester,
+                onSelect = onSelectTrimester,
+                includeAnnual = true,
+            )
+        }
+
         if (count == 0) {
             item {
                 InfoBanner(
@@ -107,7 +116,7 @@ fun RankingScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = onExportPdf,
-                        colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(48.dp).testTag("ranking_pdf_btn"),
                     ) {
@@ -195,9 +204,9 @@ private fun RankingRowCard(
                     text = name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (isFemale) SolleRed700 else SolleGray800,
+                    color = if (isFemale) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 )
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Surface(

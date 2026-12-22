@@ -11,7 +11,6 @@ import com.example.data.db.EstablishmentEntity
 import com.example.data.db.GradeEntity
 import com.example.data.db.SnapshotHeader
 import com.example.data.db.StudentEntity
-import com.example.data.prefs.IssuedCodeRecord
 import com.example.data.repository.SolleRepository
 import com.example.domain.DisciplineStat
 import com.example.domain.SchoolCalculations
@@ -55,19 +54,10 @@ enum class SolleRoute {
     Students,
     AttendanceDaily,
     AttendanceSummary,
-    GradesT1,
-    GradesT2,
-    GradesT3,
-    BulletinsT1,
-    BulletinsT2,
-    BulletinsT3,
-    DisciplineReportT1,
-    DisciplineReportT2,
-    DisciplineReportT3,
-    RankingT1,
-    RankingT2,
-    RankingT3,
-    RankingAnnual,
+    Grades,
+    Bulletins,
+    DisciplineReport,
+    Ranking,
     AnnualBulletins,
     PdfReports,
     OfficialHub,
@@ -102,9 +92,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val snapshots: StateFlow<List<SnapshotHeader>> = repo.snapshotsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val adminHistory: StateFlow<List<IssuedCodeRecord>> = repo.adminHistoryFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     val daysSinceExport: StateFlow<Int?> = repo.lastExportIsoFlow
         .combine(_authState) { iso, _ ->
             if (iso.isNullOrBlank()) null
@@ -130,6 +117,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _pinError = MutableStateFlow<String?>(null)
     val pinError: StateFlow<String?> = _pinError.asStateFlow()
 
+    private val _exportingLabel = MutableStateFlow<String?>(null)
+    val exportingLabel: StateFlow<String?> = _exportingLabel.asStateFlow()
+
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
     val messages = _messages.asSharedFlow()
 
@@ -145,7 +135,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (current is AuthState.Authenticated) {
                     val saved = repo.prefs.getLicenseCode()
                     if (saved != null) {
-                        val res = LicenseManager.verifyLicenseCode(saved)
+                        val effectiveNowMs = repo.prefs.updateMonotonicEpochMs(System.currentTimeMillis())
+                        val res = LicenseManager.verifyLicenseCode(saved, effectiveNowMs)
                         if (res is LicenseCheckResult.Error) {
                             repo.prefs.clearLicenseCode()
                             _authState.value = AuthState.Unauthenticated(res.message)
@@ -162,9 +153,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _authState.value = AuthState.Unauthenticated()
             return
         }
-        when (val res = LicenseManager.verifyLicenseCode(code)) {
+        val effectiveNowMs = repo.prefs.updateMonotonicEpochMs(System.currentTimeMillis())
+        when (val res = LicenseManager.verifyLicenseCode(code, effectiveNowMs)) {
             is LicenseCheckResult.Ok -> {
                 _authState.value = AuthState.Authenticated(res.payload)
+                repo.migrateLegacyImagesToFiles()
                 repo.autoSnapshotIfDue()
             }
             is LicenseCheckResult.Error -> {
@@ -176,22 +169,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun activateWithCode(rawCode: String): String? {
         val normalized = LicenseManager.normalizeCode(rawCode)
-        return when (val res = LicenseManager.verifyLicenseCode(normalized)) {
+        val systemNow = System.currentTimeMillis()
+        val effectiveNowMs = maxOf(systemNow, repo.prefs.getLastSeenEpochMs())
+        return when (val res = LicenseManager.verifyLicenseCode(normalized, effectiveNowMs)) {
             is LicenseCheckResult.Ok -> {
+                if (res.payload.iat > 0L && systemNow + 86_400_000L < res.payload.iat * 1000L) {
+                    return "La date de votre appareil semble incorrecte. Vérifiez l'horloge système."
+                }
+                repo.prefs.updateMonotonicEpochMs(effectiveNowMs)
                 repo.prefs.saveLicenseCode(normalized)
                 _authState.value = AuthState.Authenticated(res.payload)
+                repo.migrateLegacyImagesToFiles()
                 repo.autoSnapshotIfDue()
                 null
             }
             is LicenseCheckResult.Error -> res.message
-        }
-    }
-
-    fun deactivateLicense() {
-        viewModelScope.launch {
-            repo.prefs.clearLicenseCode()
-            _officialDocsUnlocked.value = false
-            _authState.value = AuthState.Unauthenticated()
         }
     }
 
@@ -329,45 +321,58 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _pendingSaveFile.tryEmit(PendingExportFile(fileName, mimeType, bytes))
     }
 
-    fun generateAndSavePdf(fileName: String, generator: suspend () -> ByteArray) {
+    fun generateAndSavePdf(fileName: String, label: String = "Document PDF", generator: suspend () -> ByteArray) {
+        if (_exportingLabel.value != null) return
         viewModelScope.launch {
+            _exportingLabel.value = label
             try {
                 val bytes = withContext(Dispatchers.Default) { generator() }
                 emitSaveFile(fileName, "application/pdf", bytes)
             } catch (e: Exception) {
                 notifyMessage(e.message ?: "Erreur de génération PDF")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
 
     fun generateAndPrintPdf(context: Context, jobName: String, fileName: String, generator: suspend () -> ByteArray) {
+        if (_exportingLabel.value != null) return
         viewModelScope.launch {
+            _exportingLabel.value = jobName
             try {
                 val bytes = withContext(Dispatchers.Default) { generator() }
                 FileExportHelper.printPdf(context, jobName, fileName, bytes)
             } catch (e: Exception) {
                 notifyMessage(e.message ?: "Erreur d'impression")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
 
-    fun generateAndSharePdf(context: Context, fileName: String, message: String, generator: suspend () -> ByteArray) {
+    fun generateAndSharePdf(context: Context, fileName: String, message: String, label: String = "Préparation du partage", generator: suspend () -> ByteArray) {
+        if (_exportingLabel.value != null) return
         viewModelScope.launch {
+            _exportingLabel.value = label
             try {
                 val bytes = withContext(Dispatchers.Default) { generator() }
                 FileExportHelper.shareFile(context, fileName, "application/pdf", bytes, message)
             } catch (e: Exception) {
                 notifyMessage(e.message ?: "Erreur de partage")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
 
     fun exportRankingXlsx(trimester: Int) {
-        val est = establishment.value ?: EstablishmentEntity()
+        if (_exportingLabel.value != null) return
         val stu = SchoolCalculations.sortStudents(students.value)
         val disc = disciplines.value
         val gr = grades.value
         viewModelScope.launch {
+            _exportingLabel.value = "Classement Excel T$trimester"
             try {
                 val bytes = withContext(Dispatchers.Default) {
                     val results = SchoolCalculations.computeTrimesterResults(stu, disc, gr, trimester)
@@ -392,15 +397,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 emitSaveFile("Classement_T$trimester.xlsx", XlsxWriter.XLSX_MIME, bytes)
             } catch (e: Exception) {
                 notifyMessage(e.message ?: "Erreur d'export Excel")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
 
     fun exportAnnualRankingXlsx() {
+        if (_exportingLabel.value != null) return
         val stu = SchoolCalculations.sortStudents(students.value)
         val disc = disciplines.value
         val gr = grades.value
         viewModelScope.launch {
+            _exportingLabel.value = "Classement annuel Excel"
             try {
                 val bytes = withContext(Dispatchers.Default) {
                     val results = SchoolCalculations.computeAnnualResults(stu, disc, gr)
@@ -425,12 +434,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 emitSaveFile("Classement_Annuel.xlsx", XlsxWriter.XLSX_MIME, bytes)
             } catch (e: Exception) {
                 notifyMessage(e.message ?: "Erreur d'export Excel")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
 
     fun exportBackup(includeHealth: Boolean, encrypted: Boolean, passphrase: String, onDone: (String?) -> Unit) {
+        if (_exportingLabel.value != null) return
         viewModelScope.launch {
+            _exportingLabel.value = "Préparation de la sauvegarde"
             try {
                 val json = repo.collectBackupJson(includeHealth)
                 val outText = if (encrypted) repo.encryptBackup(json, passphrase) else json
@@ -442,6 +455,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 onDone(null)
             } catch (e: Exception) {
                 onDone(e.message ?: "Erreur lors de l'export")
+            } finally {
+                _exportingLabel.value = null
             }
         }
     }
@@ -513,7 +528,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val gr = grades.value
         val att = attendances.value
         val name = if (twoPerPage) "Bulletins_Tous_T${trimester}_2par_page.pdf" else "Bulletins_Tous_T$trimester.pdf"
-        generateAndSavePdf(name) {
+        generateAndSavePdf(name, "Bulletins du Trimestre $trimester") {
             PdfReportsGenerator.generateAllBulletinsPdf(est, stu, disc, gr, trimester, twoPerPage, att)
         }
     }
@@ -522,7 +537,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val est = establishment.value ?: EstablishmentEntity()
         val att = attendances.value
         val fileName = "Bulletin_${result.student.lastName}_${result.student.firstName}_T$trimester.pdf"
-        generateAndSavePdf(fileName) {
+        generateAndSavePdf(fileName, "Bulletin de ${result.student.firstName}") {
             PdfReportsGenerator.generateBulletinPdf(est, result, trimester, att)
         }
     }
@@ -533,21 +548,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val fileName = "Bulletin_${result.student.lastName}_${result.student.firstName}_T$trimester.pdf"
         val studentFull = "${result.student.firstName} ${result.student.lastName}"
         val msg = "Bonjour, voici le bulletin de $studentFull — ${est.name}"
-        generateAndSharePdf(context, fileName, msg) {
+        generateAndSharePdf(context, fileName, msg, "Bulletin A5 de ${result.student.firstName}") {
             PdfReportsGenerator.generateBulletinA5Pdf(est, result, trimester, att)
         }
     }
 
     fun pdfDisciplineReport(stat: DisciplineStat, trimester: Int) {
         val est = establishment.value ?: EstablishmentEntity()
-        generateAndSavePdf("Rapport_${stat.discipline.name}_T$trimester.pdf") {
+        generateAndSavePdf("Rapport_${stat.discipline.name}_T$trimester.pdf", "Rapport ${stat.discipline.name}") {
             PdfReportsGenerator.generateDisciplineReportPdf(est, stat, trimester)
         }
     }
 
     fun pdfAllDisciplineReports(stats: List<DisciplineStat>, trimester: Int) {
         val est = establishment.value ?: EstablishmentEntity()
-        generateAndSavePdf("Rapport_Toutes_Disciplines_T$trimester.pdf") {
+        generateAndSavePdf("Rapport_Toutes_Disciplines_T$trimester.pdf", "Rapports par discipline") {
             PdfReportsGenerator.generateAllDisciplineReportsPdf(est, stats, trimester)
         }
     }
@@ -557,7 +572,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val disc = disciplines.value
         val stu = students.value
         val gr = grades.value
-        generateAndSavePdf("Tableau_Synoptique_Moyennes_T$trimester.pdf") {
+        generateAndSavePdf("Tableau_Synoptique_Moyennes_T$trimester.pdf", "Tableau synoptique T$trimester") {
             PdfReportsGenerator.generateSynopticDisciplinePdf(est, disc, stu, gr, trimester)
         }
     }
@@ -565,7 +580,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun pdfRanking(trimester: Int) {
         val est = establishment.value ?: EstablishmentEntity()
         val results = SchoolCalculations.computeTrimesterResults(SchoolCalculations.sortStudents(students.value), disciplines.value, grades.value, trimester)
-        generateAndSavePdf("Classement_T$trimester.pdf") {
+        generateAndSavePdf("Classement_T$trimester.pdf", "Classement T$trimester") {
             PdfReportsGenerator.generateRankingPdf(est, results, trimester)
         }
     }
@@ -573,7 +588,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun pdfAnnualRanking() {
         val est = establishment.value ?: EstablishmentEntity()
         val results = SchoolCalculations.computeAnnualResults(SchoolCalculations.sortStudents(students.value), disciplines.value, grades.value)
-        generateAndSavePdf("Classement_Annuel.pdf") {
+        generateAndSavePdf("Classement_Annuel.pdf", "Classement annuel") {
             PdfReportsGenerator.generateAnnualRankingPdf(est, results)
         }
     }
@@ -581,7 +596,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun pdfClassStats(trimester: Int) {
         val est = establishment.value ?: EstablishmentEntity()
         val stats = SchoolCalculations.computeDisciplineStats(students.value, disciplines.value, grades.value, trimester)
-        generateAndSavePdf("Statistiques_Classe_T$trimester.pdf") {
+        generateAndSavePdf("Statistiques_Classe_T$trimester.pdf", "Statistiques de classe T$trimester") {
             PdfReportsGenerator.generateClassStatsPdf(est, stats, trimester)
         }
     }
@@ -591,7 +606,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val disc = disciplines.value
         val stu = students.value
         val gr = grades.value
-        generateAndSavePdf("Saisie_Notes_T$trimester.pdf") {
+        generateAndSavePdf("Saisie_Notes_T$trimester.pdf", "Grille des notes T$trimester") {
             PdfReportsGenerator.generateGradeEntryPdf(est, disc, stu, gr, trimester)
         }
     }
@@ -601,7 +616,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val stu = students.value
         val disc = disciplines.value
         val gr = grades.value
-        generateAndSavePdf("Bulletin_Annuel_${student.lastName}_${student.firstName}.pdf") {
+        generateAndSavePdf("Bulletin_Annuel_${student.lastName}_${student.firstName}.pdf", "Bulletin annuel") {
             PdfReportsGenerator.generateAnnualBulletinPdf(est, student, stu, disc, gr)
         }
     }
@@ -611,7 +626,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val stu = students.value
         val disc = disciplines.value
         val gr = grades.value
-        generateAndSavePdf("Bulletins_Annuels_Tous.pdf") {
+        generateAndSavePdf("Bulletins_Annuels_Tous.pdf", "Tous les bulletins annuels") {
             PdfReportsGenerator.generateAllAnnualBulletinsPdf(est, stu, disc, gr)
         }
     }
@@ -631,7 +646,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val gr = grades.value
         val base = "${student.lastName}_${student.firstName}".replace(Regex("\\s+"), "_")
         val fileName = if (kind == "certificate") "Certificat_Scolarite_$base.pdf" else "Fiche_Scolarite_Recto_Verso_$base.pdf"
-        generateAndSavePdf(fileName) {
+        generateAndSavePdf(fileName, if (kind == "certificate") "Certificat de scolarité" else "Fiche de scolarité") {
             if (kind == "certificate") {
                 OfficialDocumentsPdf.generateCertificatePdf(est, student, ministryOverride)
             } else {
@@ -650,7 +665,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val fileName = if (kind == "certificate") "Certificat_Scolarite_$base.pdf" else "Fiche_Scolarite_Recto_Verso_$base.pdf"
         val label = if (kind == "certificate") "certificat de scolarité" else "fiche de scolarité"
         val msg = "Bonjour, voici le $label de ${student.firstName} ${student.lastName} — ${est.name}"
-        generateAndSharePdf(context, fileName, msg) {
+        generateAndSharePdf(context, fileName, msg, "Partage $label") {
             if (kind == "certificate") {
                 OfficialDocumentsPdf.generateCertificatePdf(est, student, ministryOverride)
             } else {
@@ -662,7 +677,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun pdfIdCards(selectedStudents: List<StudentEntity>, side: String) {
         val est = establishment.value ?: EstablishmentEntity()
-        generateAndSavePdf("Cartes_Identite_$side.pdf") {
+        generateAndSavePdf("Cartes_Identite_$side.pdf", "Cartes scolaires ($side)") {
             IdCardsPdf.generateIdCardsPdf(est, selectedStudents, side)
         }
     }

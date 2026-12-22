@@ -212,7 +212,7 @@ fun OfficialHubScreen(
                     Text(
                         "Certificat de scolarité (A4) et Fiche de scolarité recto-verso avec volet médico-scolaire.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SolleGray500,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -237,7 +237,7 @@ fun OfficialHubScreen(
                     Text(
                         "Format CR80 (85,6 × 54 mm), 10 cartes par feuille A4 (recto/verso) avec traits de coupe.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SolleGray500,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -292,8 +292,8 @@ fun OfficialDocumentsScreen(
                     Button(
                         onClick = { docKind = key },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (active) SolleRed700 else SolleGray100,
-                            contentColor = if (active) Color.White else SolleGray800,
+                            containerColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(48.dp).testTag("official_kind_$key"),
@@ -332,14 +332,14 @@ fun OfficialDocumentsScreen(
                             text = "${activeStudent.lastName} ${activeStudent.firstName}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = SolleRed700,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
                             text = "Matricule : ${activeStudent.matricule ?: "—"}  •  Né(e) le : ${activeStudent.birthDate ?: "—"} à ${activeStudent.birthPlace ?: "—"}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = SolleGray600,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Surface(color = SolleGray100, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 OfficialDocumentsPdf.buildLeftHeaderLines(est, ministry).forEach { line ->
                                     Text(
@@ -388,7 +388,7 @@ fun OfficialDocumentsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(if (selected) SolleRed50 else Color.White)
+                        .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -397,12 +397,12 @@ fun OfficialDocumentsScreen(
                         Text(
                             SchoolCalculations.formatStudentName(st),
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (st.sex == "F") SolleRed700 else SolleGray800,
+                            color = if (st.sex == "F") MaterialTheme.colorScheme.primary else if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                         )
-                        Text(st.matricule ?: "Pas de matricule", style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                        Text(st.matricule ?: "Pas de matricule", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (selected) {
-                        Icon(Icons.Default.Check, contentDescription = "Sélectionné", tint = SolleRed700)
+                        Icon(Icons.Default.Check, contentDescription = "Sélectionné", tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -465,8 +465,8 @@ fun IdCardsScreen(
                     Button(
                         onClick = { side = key },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (active) SolleRed700 else SolleGray100,
-                            contentColor = if (active) Color.White else SolleGray800,
+                            containerColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                         modifier = Modifier.weight(1f).height(48.dp).testTag("idcard_side_$key"),
                     ) { Text(lbl, fontWeight = FontWeight.SemiBold) }
@@ -527,17 +527,17 @@ fun IdCardsScreen(
                                         modifier = Modifier.fillMaxWidth().background(Color(0xFFFEF3C7)).padding(4.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text("BURKINA FASO • La patrie ou la mort, nous vaincrons !", style = MaterialTheme.typography.labelSmall, fontStyle = FontStyle.Italic)
+                                        Text("BURKINA FASO • La patrie ou la mort, nous vaincrons !", style = MaterialTheme.typography.labelSmall, fontStyle = FontStyle.Italic, color = Color(0xFF1F2937))
                                     }
                                     Row(modifier = Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         Surface(modifier = Modifier.size(48.dp, 60.dp), color = SolleGray100, shape = RoundedCornerShape(6.dp)) {
                                             DataUrlImage(dataUrl = sample.photoUrl, contentDescription = null, modifier = Modifier.fillMaxSize())
                                         }
                                         Column {
-                                            Text("${sample.lastName} ${sample.firstName}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
-                                            Text("Né(e) le : ${sample.birthDate ?: "..."}", style = MaterialTheme.typography.labelSmall)
-                                            Text("À : ${sample.birthPlace ?: "..."}", style = MaterialTheme.typography.labelSmall)
-                                            Text("Sexe : ${sample.sex ?: "..."}", style = MaterialTheme.typography.labelSmall)
+                                            Text("${sample.lastName} ${sample.firstName}", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = SolleGray800)
+                                            Text("Né(e) le : ${sample.birthDate ?: "..."}", style = MaterialTheme.typography.labelSmall, color = SolleGray600)
+                                            Text("À : ${sample.birthPlace ?: "..."}", style = MaterialTheme.typography.labelSmall, color = SolleGray600)
+                                            Text("Sexe : ${sample.sex ?: "..."}", style = MaterialTheme.typography.labelSmall, color = SolleGray600)
                                         }
                                     }
                                 } else {
@@ -545,8 +545,8 @@ fun IdCardsScreen(
                                         Text("INFORMATIONS", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                                     }
                                     Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text("Personne à prévenir : ${establishment?.directorName ?: "..."}", style = MaterialTheme.typography.bodySmall)
-                                        Text("Téléphone : ${establishment?.phone ?: "..."}", style = MaterialTheme.typography.bodySmall)
+                                        Text("Personne à prévenir : ${establishment?.directorName ?: "..."}", style = MaterialTheme.typography.bodySmall, color = SolleGray800)
+                                        Text("Téléphone : ${establishment?.phone ?: "..."}", style = MaterialTheme.typography.bodySmall, color = SolleGray800)
                                     }
                                 }
                                 Row(modifier = Modifier.fillMaxWidth().height(6.dp)) {
@@ -593,7 +593,7 @@ fun IdCardsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(if (checked) SolleRed50 else Color.White)
+                        .background(if (checked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -603,23 +603,28 @@ fun IdCardsScreen(
                         onCheckedChange = { on ->
                             selectedIds = if (on) selectedIds + st.id else selectedIds - st.id
                         },
-                        colors = CheckboxDefaults.colors(checkedColor = SolleRed700),
+                        colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
                     )
-                    Surface(modifier = Modifier.size(36.dp, 44.dp), shape = RoundedCornerShape(6.dp), color = SolleGray100) {
+                    Surface(modifier = Modifier.size(36.dp, 44.dp), shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
                         DataUrlImage(
                             dataUrl = st.photoUrl,
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                             placeholder = {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.Person, contentDescription = null, tint = SolleGray500, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                 }
                             },
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("${st.lastName} ${st.firstName}", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        Text(st.matricule ?: "Pas de matricule", style = MaterialTheme.typography.bodySmall, color = SolleGray500)
+                        Text(
+                            "${st.lastName} ${st.firstName}",
+                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (checked) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(st.matricule ?: "Pas de matricule", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

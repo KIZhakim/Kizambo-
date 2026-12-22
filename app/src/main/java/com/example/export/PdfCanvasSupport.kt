@@ -1,7 +1,7 @@
 package com.example.export
 
+import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
@@ -10,8 +10,9 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import android.util.Base64
+import com.example.data.media.ImageFileStore
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlin.math.max
 
 object PdfColors {
@@ -35,6 +36,13 @@ enum class FontStyle { NORMAL, BOLD, ITALIC }
 
 object PdfCanvasSupport {
     private const val MM_TO_PT = 72f / 25.4f
+
+    @Volatile
+    private var appFilesDir: File? = null
+
+    fun init(context: Context) {
+        appFilesDir = context.applicationContext.filesDir
+    }
 
     const val A4_W_MM = 210f
     const val A4_H_MM = 297f
@@ -219,18 +227,8 @@ object PdfCanvasSupport {
         }
     }
 
-    fun decodeDataUrlBitmap(dataUrl: String?): Bitmap? {
-        if (dataUrl.isNullOrBlank()) return null
-        val commaIdx = dataUrl.indexOf(',')
-        if (commaIdx <= 0) return null
-        val b64 = dataUrl.substring(commaIdx + 1)
-        return try {
-            val bytes = Base64.decode(b64, Base64.DEFAULT)
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        } catch (_: Exception) {
-            null
-        }
-    }
+    fun decodeDataUrlBitmap(dataUrl: String?): Bitmap? =
+        ImageFileStore.decodeBitmapFromFilesDir(appFilesDir, dataUrl)
 
     fun drawBitmapMm(
         canvas: Canvas,

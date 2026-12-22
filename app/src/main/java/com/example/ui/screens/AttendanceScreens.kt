@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EventAvailable
@@ -38,23 +40,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.data.db.AttendanceEntity
 import com.example.data.db.StudentEntity
 import com.example.data.db.newUid
 import com.example.domain.SchoolCalculations
+import com.example.ui.components.ConfirmActionDialog
 import com.example.ui.components.ScreenHeaderCard
 import com.example.ui.components.SolleCard
 import com.example.ui.components.TrimesterSelectorRow
-import com.example.ui.theme.SolleGray100
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
-import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
 import com.example.ui.theme.SolleGreen700
-import com.example.ui.theme.SolleRed50
 import com.example.ui.theme.SolleRed700
 import com.example.ui.theme.SolleYellow50
 import com.example.ui.theme.SolleYellow600
@@ -71,21 +71,44 @@ fun AttendanceDailyScreen(
     attendances: List<AttendanceEntity>,
     onSave: (String, String, List<AttendanceEntity>, (String?) -> Unit) -> Unit,
 ) {
+    val focusManager = LocalFocusManager.current
     val sorted = remember(students) { SchoolCalculations.sortStudents(students) }
     var date by remember { mutableStateOf(SchoolCalculations.todayIso()) }
     var period by remember { mutableStateOf("morning") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     val drafts = remember { mutableStateMapOf<String, DailyDraft>() }
+    var hasUnsavedChanges by remember { mutableStateOf(false) }
+    var syncNonce by remember { mutableIntStateOf(0) }
+    var loadedContextKey by remember { mutableStateOf<Triple<String, String, Int>?>(null) }
+    var pendingPeriodSwitch by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(date, period, attendances, sorted) {
-        drafts.clear()
+    LaunchedEffect(date, period, attendances, sorted, syncNonce) {
+        val currentKey = Triple(date, period, syncNonce)
         val existing = attendances.filter { it.date == date && it.period == period }.associateBy { it.studentId }
-        sorted.forEach { s ->
-            val rec = existing[s.id]
-            drafts[s.id] = if (rec != null) {
-                DailyDraft(rec.status, rec.justified, rec.reason.orEmpty())
-            } else {
-                DailyDraft("present", false, "")
+        if (loadedContextKey != currentKey) {
+            drafts.clear()
+            sorted.forEach { s ->
+                val rec = existing[s.id]
+                drafts[s.id] = if (rec != null) {
+                    DailyDraft(rec.status, rec.justified, rec.reason.orEmpty())
+                } else {
+                    DailyDraft("present", false, "")
+                }
+            }
+            loadedContextKey = currentKey
+            hasUnsavedChanges = false
+        } else {
+            val activeIds = sorted.map { it.id }.toSet()
+            drafts.keys.retainAll(activeIds)
+            sorted.forEach { s ->
+                if (s.id !in drafts) {
+                    val rec = existing[s.id]
+                    drafts[s.id] = if (rec != null) {
+                        DailyDraft(rec.status, rec.justified, rec.reason.orEmpty())
+                    } else {
+                        DailyDraft("present", false, "")
+                    }
+                }
             }
         }
     }
@@ -119,10 +142,15 @@ fun AttendanceDailyScreen(
                         listOf("morning" to "Matin", "afternoon" to "Après-midi").forEach { (pKey, label) ->
                             val selected = period == pKey
                             Button(
-                                onClick = { period = pKey },
+                                onClick = {
+                                    if (pKey != period) {
+                                        if (hasUnsavedChanges) pendingPeriodSwitch = pKey
+                                        else period = pKey
+                                    }
+                                },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (selected) SolleRed700 else SolleGray100,
-                                    contentColor = if (selected) Color.White else SolleGray800,
+                                    containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 ),
                                 modifier = Modifier.weight(1f).height(48.dp).testTag("att_period_$pKey"),
                             ) { Text(label, fontWeight = FontWeight.SemiBold) }
@@ -132,6 +160,7 @@ fun AttendanceDailyScreen(
                         OutlinedButton(
                             onClick = {
                                 sorted.forEach { drafts[it.id] = DailyDraft("present", false, "") }
+                                hasUnsavedChanges = true
                             },
                             modifier = Modifier.weight(1f).height(48.dp).testTag("att_all_present_btn"),
                         ) {
@@ -141,6 +170,7 @@ fun AttendanceDailyScreen(
                         }
                         Button(
                             onClick = {
+                                focusManager.clearFocus()
                                 errorMsg = null
                                 val list = sorted.map { st ->
                                     val d = drafts[st.id] ?: DailyDraft()
@@ -154,18 +184,33 @@ fun AttendanceDailyScreen(
                                         reason = if (d.status != "present") d.reason.ifBlank { null } else null,
                                     )
                                 }
-                                onSave(date.trim(), period, list) { err -> errorMsg = err }
+                                onSave(date.trim(), period, list) { err ->
+                                    if (err == null) {
+                                        hasUnsavedChanges = false
+                                        syncNonce++
+                                    } else {
+                                        errorMsg = err
+                                    }
+                                }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = SolleGreen600),
+                            colors = ButtonDefaults.buttonColors(containerColor = SolleGreen600, contentColor = Color.White),
                             modifier = Modifier.weight(1f).height(48.dp).testTag("att_save_btn"),
                         ) {
                             Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Enregistrer", fontWeight = FontWeight.Bold)
+                            Text(if (hasUnsavedChanges) "Enregistrer *" else "Enregistrer", fontWeight = FontWeight.Bold)
                         }
                     }
+                    if (hasUnsavedChanges) {
+                        Text(
+                            "Modifications non enregistrées",
+                            color = MaterialTheme.colorScheme.secondary,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                     if (!errorMsg.isNullOrBlank()) {
-                        Text(errorMsg!!, color = SolleRed700, style = MaterialTheme.typography.bodySmall)
+                        Text(errorMsg!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -179,7 +224,7 @@ fun AttendanceDailyScreen(
                         text = SchoolCalculations.formatStudentName(st),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = if (st.sex == "F") SolleRed700 else SolleGray800,
+                        color = if (st.sex == "F") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         val statuses = listOf(
@@ -190,10 +235,13 @@ fun AttendanceDailyScreen(
                         statuses.forEach { (key, lbl, activeColor) ->
                             val selected = draft.status == key
                             Button(
-                                onClick = { drafts[st.id] = draft.copy(status = key) },
+                                onClick = {
+                                    drafts[st.id] = draft.copy(status = key)
+                                    hasUnsavedChanges = true
+                                },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (selected) activeColor else SolleGray100,
-                                    contentColor = if (selected) Color.White else SolleGray800,
+                                    containerColor = if (selected) activeColor else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                 ),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.weight(1f).height(48.dp),
@@ -204,7 +252,10 @@ fun AttendanceDailyScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = draft.justified,
-                                onCheckedChange = { drafts[st.id] = draft.copy(justified = it) },
+                                onCheckedChange = {
+                                    drafts[st.id] = draft.copy(justified = it)
+                                    hasUnsavedChanges = true
+                                },
                             )
                             Text("Absence justifiée", style = MaterialTheme.typography.bodySmall)
                         }
@@ -212,15 +263,34 @@ fun AttendanceDailyScreen(
                     if (draft.status != "present") {
                         OutlinedTextField(
                             value = draft.reason,
-                            onValueChange = { drafts[st.id] = draft.copy(reason = it) },
+                            onValueChange = {
+                                drafts[st.id] = draft.copy(reason = it)
+                                hasUnsavedChanges = true
+                            },
                             label = { Text("Motif (optionnel)") },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
             }
         }
+    }
+
+    pendingPeriodSwitch?.let { nextPeriod ->
+        ConfirmActionDialog(
+            title = "Modifications non enregistrées",
+            message = "Vous avez des modifications d'appel non enregistrées pour ${if (period == "morning") "le matin" else "l'après-midi"}. Continuer sans enregistrer ?",
+            confirmLabel = "Changer",
+            onConfirm = {
+                period = nextPeriod
+                hasUnsavedChanges = false
+                pendingPeriodSwitch = null
+            },
+            onDismiss = { pendingPeriodSwitch = null },
+        )
     }
 }
 
@@ -260,7 +330,7 @@ fun AttendanceSummaryScreen(
                 SolleCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         "Aucun élève inscrit.",
-                        color = SolleGray500,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(24.dp),
                     )
                 }
@@ -283,22 +353,22 @@ fun AttendanceSummaryScreen(
                                 text = SchoolCalculations.formatStudentName(st),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (st.sex == "F") SolleRed700 else SolleGray800,
+                                color = if (st.sex == "F") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
                                 text = "Justifiées : ${totals.justifiedAbsences}  •  Non justifiées : ${totals.unjustifiedAbsences}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SolleGray500,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Surface(
-                                color = if (totals.totalAbsences > 0) SolleRed50 else SolleGreen50,
+                                color = if (totals.totalAbsences > 0) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
                                 shape = RoundedCornerShape(8.dp),
                             ) {
                                 Text(
                                     text = "${totals.totalAbsences} Abs.",
-                                    color = if (totals.totalAbsences > 0) SolleRed700 else SolleGreen700,
+                                    color = if (totals.totalAbsences > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -323,3 +393,4 @@ fun AttendanceSummaryScreen(
         }
     }
 }
+

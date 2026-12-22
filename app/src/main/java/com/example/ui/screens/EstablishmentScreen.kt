@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -187,7 +188,7 @@ fun EstablishmentScreen(
                                     cropTarget = "logo"
                                     picker.pickFromGallery()
                                 },
-                                modifier = Modifier.weight(1f).testTag("est_logo_gallery_btn"),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("est_logo_gallery_btn"),
                             ) {
                                 Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -198,7 +199,7 @@ fun EstablishmentScreen(
                                     cropTarget = "logo"
                                     picker.captureWithCamera()
                                 },
-                                modifier = Modifier.weight(1f).testTag("est_logo_camera_btn"),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("est_logo_camera_btn"),
                             ) {
                                 Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -208,8 +209,8 @@ fun EstablishmentScreen(
                         if (!logoUrl.isNullOrBlank()) {
                             OutlinedButton(
                                 onClick = { logoUrl = null },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = SolleRed700),
-                                modifier = Modifier.testTag("est_logo_remove_btn"),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("est_logo_remove_btn"),
                             ) {
                                 Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(4.dp))
@@ -399,7 +400,7 @@ fun EstablishmentScreen(
                             cropTarget = "signature"
                             picker.pickFromGallery()
                         },
-                        modifier = Modifier.testTag("est_signature_pick_btn"),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("est_signature_pick_btn"),
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
@@ -408,7 +409,8 @@ fun EstablishmentScreen(
                     if (!signatureUrl.isNullOrBlank()) {
                         OutlinedButton(
                             onClick = { signatureUrl = null },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = SolleRed700),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Icon(Icons.Default.Delete, contentDescription = "Effacer signature", modifier = Modifier.size(16.dp))
                         }
@@ -424,15 +426,15 @@ fun EstablishmentScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text("Aperçu de l'en-tête officiel", style = MaterialTheme.typography.labelMedium, color = SolleGray500)
-                Text("BURKINA FASO", fontWeight = FontWeight.Black, color = SolleGray800)
-                Text("La patrie ou la mort, nous vaincrons !", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = SolleGray600)
+                Text("Aperçu de l'en-tête officiel", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("BURKINA FASO", fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+                Text("La patrie ou la mort, nous vaincrons !", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(modifier = Modifier.fillMaxWidth(0.6f).height(3.dp).clip(RoundedCornerShape(2.dp))) {
                     Box(Modifier.weight(1f).height(3.dp).background(SolleRed700))
                     Box(Modifier.weight(1f).height(3.dp).background(SolleYellow400))
                     Box(Modifier.weight(1f).height(3.dp).background(SolleGreen600))
                 }
-                Text(name.ifBlank { "Mon Établissement" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = SolleRed700, textAlign = TextAlign.Center)
+                Text(name.ifBlank { "Mon Établissement" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
                 Text("Année scolaire : ${schoolYear.ifBlank { "2025-2026" }}" + (className.takeIf { it.isNotBlank() }?.let { "  •  Classe : $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
             }
         }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,13 +47,8 @@ import com.example.domain.SchoolCalculations
 import com.example.ui.components.InfoBanner
 import com.example.ui.components.ScreenHeaderCard
 import com.example.ui.components.SolleCard
-import com.example.ui.theme.SolleGray100
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray800
-import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
 import com.example.ui.theme.SolleGreen700
-import com.example.ui.theme.SolleRed50
 import com.example.ui.theme.SolleRed700
 import com.example.ui.theme.SolleRed800
 
@@ -116,9 +112,10 @@ fun AnnualBulletinsScreen(
                             selected = res.student.id == active?.student?.id,
                             onClick = { selectedId = res.student.id },
                             label = { Text("${res.student.lastName} ${res.student.firstName}") },
+                            modifier = Modifier.heightIn(min = 48.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = SolleRed700,
-                                selectedLabelColor = Color.White,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         )
                     }
@@ -145,28 +142,28 @@ fun AnnualBulletinsScreen(
                                         SchoolCalculations.formatStudentName(res.student),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (res.student.sex == "F") SolleRed700 else SolleGray800,
+                                        color = if (res.student.sex == "F") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
                                         "Rang annuel : ${SchoolCalculations.formatRank(res.rank)}  •  Moy. annuelle : ${SchoolCalculations.formatNote(res.annualAverage)}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SolleGray500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                                 Surface(
-                                    color = if (passing) SolleGreen50 else SolleRed50,
+                                    color = if (passing) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer,
                                     shape = RoundedCornerShape(8.dp),
                                 ) {
                                     Text(
                                         obs,
-                                        color = if (passing) SolleGreen700 else SolleRed700,
+                                        color = if (passing) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     )
                                 }
                             }
 
-                            Surface(color = SolleGray100, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                                 Row(
                                     modifier = Modifier.padding(10.dp).fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceEvenly,
@@ -195,7 +192,7 @@ fun AnnualBulletinsScreen(
                                     Text(
                                         "${SchoolCalculations.formatNote(t1)} / ${SchoolCalculations.formatNote(t2)} / ${SchoolCalculations.formatNote(t3)}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = SolleGray500,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     Spacer(Modifier.width(10.dp))
                                     Text(
@@ -203,9 +200,9 @@ fun AnnualBulletinsScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
                                         color = when {
-                                            avg == null -> SolleGray500
+                                            avg == null -> MaterialTheme.colorScheme.onSurfaceVariant
                                             avg >= 5.0 -> SolleGreen600
-                                            else -> SolleRed700
+                                            else -> MaterialTheme.colorScheme.error
                                         },
                                     )
                                 }

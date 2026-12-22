@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -194,8 +195,8 @@ fun StudentsScreen(
                         Surface(
                             modifier = Modifier.size(48.dp, 60.dp),
                             shape = RoundedCornerShape(8.dp),
-                            color = SolleGray100,
-                            border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         ) {
                             DataUrlImage(
                                 dataUrl = st.photoUrl,
@@ -204,7 +205,7 @@ fun StudentsScreen(
                                 contentScale = ContentScale.Crop,
                                 placeholder = {
                                     Box(contentAlignment = Alignment.Center) {
-                                        Icon(Icons.Default.Person, contentDescription = null, tint = SolleGray500)
+                                        Icon(Icons.Default.Person, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 },
                             )
@@ -216,7 +217,7 @@ fun StudentsScreen(
                                     text = "${st.lastName} ${st.firstName}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isFemale) SolleRed700 else SolleGray800,
+                                    color = if (isFemale) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 )
                                 if (!st.sex.isNullOrBlank()) {
                                     Surface(
@@ -239,7 +240,7 @@ fun StudentsScreen(
                                     st.birthDate?.let { "Né(e): $it" },
                                 ).joinToString("  •  ").ifBlank { "Matricule non renseigné" },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SolleGray500,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
 
@@ -414,12 +415,12 @@ private fun StudentEditorDialog(
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-                        OutlinedButton(onClick = { picker.pickFromGallery() }, modifier = Modifier.fillMaxWidth().testTag("student_photo_gallery")) {
+                        OutlinedButton(onClick = { picker.pickFromGallery() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("student_photo_gallery")) {
                             Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Galerie")
                         }
-                        OutlinedButton(onClick = { picker.captureWithCamera() }, modifier = Modifier.fillMaxWidth().testTag("student_photo_camera")) {
+                        OutlinedButton(onClick = { picker.captureWithCamera() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("student_photo_camera")) {
                             Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Prendre photo")
@@ -427,8 +428,8 @@ private fun StudentEditorDialog(
                         if (!photoUrl.isNullOrBlank()) {
                             OutlinedButton(
                                 onClick = { photoUrl = null },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = SolleRed700),
-                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             ) { Text("Retirer la photo") }
                         }
                     }
@@ -465,8 +466,8 @@ private fun StudentEditorDialog(
                             Button(
                                 onClick = { sex = if (active) "" else code },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (active) (if (code == "F") SolleRed700 else SolleBlue600) else SolleGray100,
-                                    contentColor = if (active) Color.White else SolleGray800,
+                                    containerColor = if (active) (if (code == "F") SolleRed700 else SolleBlue600) else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (active) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                 ),
                                 modifier = Modifier.weight(1f).height(48.dp),
                             ) {

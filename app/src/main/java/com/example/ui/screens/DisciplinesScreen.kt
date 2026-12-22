@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -166,11 +167,11 @@ fun DisciplinesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(disc.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = SolleGray800)
+                            Text(disc.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Text(
                                 "Coefficient : ${disc.coefficient}  •  Ordre : ${disc.displayOrder}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SolleGray500,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Row {
@@ -244,13 +245,17 @@ fun DisciplinesScreen(
                             if (err != null) editErr = err else editing = null
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text("Enregistrer")
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { editing = null }) { Text("Annuler") }
+                OutlinedButton(
+                    onClick = { editing = null },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) { Text("Annuler") }
             },
         )
     }

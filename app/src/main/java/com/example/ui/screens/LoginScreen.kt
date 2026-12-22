@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -19,13 +21,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AdminPanelSettings
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Policy
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,6 +39,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -48,27 +54,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.theme.SolleGray500
-import com.example.ui.theme.SolleGray600
-import com.example.ui.theme.SolleGray800
+import com.example.ui.theme.SolleGreen200
+import com.example.ui.theme.SolleGreen50
 import com.example.ui.theme.SolleGreen600
-import com.example.ui.theme.SolleRed50
-import com.example.ui.theme.SolleRed200
-import com.example.ui.theme.SolleRed700
-import com.example.ui.theme.SolleRed800
-import com.example.ui.theme.SolleRed900
+import com.example.ui.theme.SolleGreen700
+import com.example.ui.theme.SolleRed600
 import com.example.ui.theme.SolleYellow400
+import com.example.ui.theme.SolleYellow500
 import kotlinx.coroutines.launch
 
 @Composable
@@ -76,22 +83,18 @@ fun LoginScreen(
     initialError: String?,
     onActivate: suspend (String) -> String?,
     onOpenPrivacy: () -> Unit,
-    onOpenAdmin: () -> Unit,
 ) {
     var code by remember { mutableStateOf("") }
     var privacyAccepted by remember { mutableStateOf(false) }
     var errorMsg by remember(initialError) { mutableStateOf(initialError) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(SolleRed700, SolleRed800, SolleRed900),
-                ),
-            )
+            .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.Center,
     ) {
@@ -100,64 +103,147 @@ fun LoginScreen(
                 .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.Start,
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.kizambo_logo),
-                contentDescription = "Logo KIZAMBO SOLLE",
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentScale = ContentScale.Crop,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "SOLLE",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Black,
-                color = Color.White,
-            )
-            Text(
-                text = "Gestion scolaire · Burkina Faso",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFFFECACA),
-            )
+            // Eyebrow KIZAMBO
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(SolleYellow500),
+                )
+                Text(
+                    text = "KIZAMBO  •  BURKINA FASO",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
             Spacer(Modifier.height(10.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.kizambo_logo),
+                    contentDescription = "Logo KIZAMBO SOLLE",
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(14.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Black)) {
+                            append("SOLLE ")
+                        }
+                        withStyle(
+                            SpanStyle(
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                fontStyle = FontStyle.Italic,
+                            ),
+                        ) {
+                            append("hors ligne.")
+                        }
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Gestion complète des élèves, présences, bulletins et documents officiels directement sur votre appareil.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier
-                    .width(120.dp)
+                    .width(96.dp)
                     .height(4.dp)
                     .clip(RoundedCornerShape(2.dp)),
             ) {
-                Box(Modifier.weight(1f).height(4.dp).background(Color(0xFFDC2626)))
+                Box(Modifier.weight(1f).height(4.dp).background(SolleRed600))
                 Box(Modifier.weight(1f).height(4.dp).background(SolleYellow400))
                 Box(Modifier.weight(1f).height(4.dp).background(SolleGreen600))
             }
 
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(14.dp))
+            Surface(
+                color = SolleGreen50,
+                shape = RoundedCornerShape(999.dp),
+                border = BorderStroke(1.dp, SolleGreen200),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        Icons.Default.VerifiedUser,
+                        contentDescription = null,
+                        tint = SolleGreen700,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = "Données conservées 100% localement.",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = SolleGreen700,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(
-                        text = "Activation de l'application",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = SolleGray800,
-                    )
-                    Text(
-                        text = "Collez le code d'activation fourni par l'administrateur KIZAMBO. Une fois validé, l'application fonctionne entièrement hors ligne.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SolleGray600,
-                    )
+                    Surface(
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Lock,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Activation de la licence",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = "Collez le code unique transmis par votre administrateur Kizambo.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
 
                     OutlinedTextField(
                         value = code,
@@ -167,6 +253,27 @@ fun LoginScreen(
                         },
                         label = { Text("Code d'activation") },
                         placeholder = { Text("KZ1....") },
+                        supportingText = {
+                            Text("Format attendu : KZ1.<données>.<signature>")
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    val clipText = clipboard.getText()?.text?.trim().orEmpty()
+                                    if (clipText.isNotEmpty()) {
+                                        code = clipText
+                                        errorMsg = null
+                                    }
+                                },
+                                modifier = Modifier.testTag("login_paste_button"),
+                            ) {
+                                Icon(
+                                    Icons.Default.ContentPaste,
+                                    contentDescription = "Coller depuis le presse-papiers",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        },
                         minLines = 3,
                         maxLines = 5,
                         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -182,24 +289,25 @@ fun LoginScreen(
                         Checkbox(
                             checked = privacyAccepted,
                             onCheckedChange = { privacyAccepted = it },
-                            colors = CheckboxDefaults.colors(checkedColor = SolleRed700),
+                            colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier.testTag("login_privacy_checkbox"),
                         )
                         Row(
                             modifier = Modifier
                                 .weight(1f)
+                                .heightIn(min = 48.dp)
                                 .clickable { privacyAccepted = !privacyAccepted },
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = "J'accepte la ",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SolleGray800,
+                                color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
                                 text = "politique de confidentialité",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = SolleRed700,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold,
                                 textDecoration = TextDecoration.Underline,
                                 modifier = Modifier
@@ -212,9 +320,9 @@ fun LoginScreen(
 
                     if (!errorMsg.isNullOrBlank()) {
                         Surface(
-                            color = SolleRed50,
+                            color = MaterialTheme.colorScheme.errorContainer,
                             shape = RoundedCornerShape(10.dp),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, SolleRed200),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
@@ -222,8 +330,17 @@ fun LoginScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = SolleRed700, modifier = Modifier.size(18.dp))
-                                Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = SolleRed700)
+                                Icon(
+                                    Icons.Default.ErrorOutline,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    errorMsg!!,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
                             }
                         }
                     }
@@ -247,41 +364,51 @@ fun LoginScreen(
                             }
                         },
                         enabled = !busy,
-                        colors = ButtonDefaults.buttonColors(containerColor = SolleRed700),
-                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .height(50.dp)
                             .testTag("login_activate_button"),
                     ) {
                         if (busy) {
-                            CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            CircularProgressIndicator(
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp,
+                            )
                         } else {
-                            Icon(Icons.Default.Key, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(8.dp))
                             Text("Activer l'application", fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.width(8.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.Center,
                     ) {
                         TextButton(
                             onClick = onOpenPrivacy,
-                            modifier = Modifier.testTag("login_privacy_button"),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("login_privacy_button"),
                         ) {
-                            Icon(Icons.Default.Policy, contentDescription = null, modifier = Modifier.size(16.dp), tint = SolleGray600)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Confidentialité", color = SolleGray600, style = MaterialTheme.typography.labelLarge)
-                        }
-                        TextButton(
-                            onClick = onOpenAdmin,
-                            modifier = Modifier.testTag("login_admin_button"),
-                        ) {
-                            Icon(Icons.Default.AdminPanelSettings, contentDescription = null, modifier = Modifier.size(16.dp), tint = SolleGray600)
-                            Spacer(Modifier.width(4.dp))
-                            Text("Administrateur", color = SolleGray600, style = MaterialTheme.typography.labelLarge)
+                            Icon(
+                                Icons.Default.Policy,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "Consulter la confidentialité",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
                         }
                     }
                 }
@@ -289,10 +416,11 @@ fun LoginScreen(
 
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Toutes les données restent strictement stockées sur votre appareil.",
+                text = "Une fois activée, l'application fonctionne sans connexion Internet.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFFECACA),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

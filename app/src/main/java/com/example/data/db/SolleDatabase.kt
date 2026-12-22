@@ -15,7 +15,7 @@ import androidx.room.RoomDatabase
         SnapshotEntity::class,
     ],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class SolleDatabase : RoomDatabase() {
     abstract fun establishmentDao(): EstablishmentDao

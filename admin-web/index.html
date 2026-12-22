@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration — Codes d'accès KIZAMBO SOLLE</title>
+  <style>
+    :root {
+      --bg-top: #fcf8f0;
+      --bg-bottom: #f5efe3;
+      --ink: #3a0918;
+      --accent: #be123c;
+      --crimson: #9b1230;
+      --crimson-hover: #830e27;
+      --rose-tint: #fde8ef;
+      --border: #ece2d0;
+      --muted: #6b5d5d;
+      --gold: #d99b26;
+      --emerald-bg: #e7f6ec;
+      --emerald-border: #b7e4c7;
+      --emerald-text: #15803d;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      display: flex;
+      justify-content: center;
+      padding: 28px 18px 48px;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--crimson);
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      display: inline-block;
+    }
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      line-height: 1.08;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    h1 em {
+      color: var(--accent);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-text);
+      font-size: 13px;
+      font-weight: 600;
+      align-self: flex-start;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(58, 9, 24, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--rose-tint);
+      color: var(--crimson);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .hint {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #d6ccbc;
+      border-radius: 12px;
+      font-size: 15px;
+      color: var(--ink);
+      background: #fff;
+      font-family: inherit;
+    }
+    .input-wrap input {
+      padding-right: 48px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--crimson);
+      border-color: var(--crimson);
+    }
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: var(--crimson);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+    }
+    .btn:hover { background: var(--crimson-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #d6ccbc;
+    }
+    .btn-outline:hover { background: #faf5ed; }
+    .btn-green { background: #16a34a; }
+    .btn-green:hover { background: #15803d; }
+    .btn-dark { background: #1f2937; }
+    .btn-dark:hover { background: #111827; }
+    .links-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .text-link {
+      background: none;
+      border: none;
+      padding: 10px 4px;
+      color: var(--crimson);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .banner-err {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: var(--red-text);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .banner-ok {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 440px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+    .record-item {
+      background: #f8f6f2;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ref-badge {
+      background: var(--rose-tint);
+      color: var(--crimson);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .section-divider {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hidden { display: none !important; }
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="eyebrow"><span class="dot"></span> ADMINISTRATION</div>
+    <h1>Codes <em>d'accès.</em></h1>
+    <p class="subtitle">Générez les licences de vos établissements et transmettez les codes à vos clients.</p>
+    <div class="pill">&#x1F6E1;&#xFE0F; Accès réservé aux administrateurs autorisés.</div>
+
+    <div id="crypto-warning" class="banner-err hidden">
+      WebCrypto requiert un contexte sécurisé (HTTPS). Ouvrez cette page via votre site HTTPS pour générer et vérifier les codes.
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="card">
+      <div class="icon-badge">&#x1F512;</div>
+      <div>
+        <h2>Connexion administrateur</h2>
+        <p class="hint">Utilisez votre compte administrateur Kizambo.</p>
+      </div>
+      <form id="login-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="login-email">Adresse e-mail</label>
+          <input id="login-email" type="email" placeholder="vous@exemple.com" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Mot de passe</label>
+          <div class="input-wrap">
+            <input id="login-password" type="password" autocomplete="current-password" required />
+            <button class="eye-btn" type="button" data-toggle="login-password" aria-label="Afficher">Voir</button>
+          </div>
+        </div>
+        <div id="login-error" class="banner-err hidden"></div>
+        <button id="btn-login" class="btn" type="submit">Se connecter &rarr;</button>
+      </form>
+      <div class="links-row">
+        <button id="btn-to-first" class="text-link" type="button">Premier accès</button>
+        <button id="btn-to-forgot" class="text-link" type="button">Mot de passe oublié</button>
+      </div>
+    </section>
+
+    <!-- FIRST ACCESS VIEW -->
+    <section id="view-first" class="card hidden">
+      <button id="btn-first-back" class="text-link" type="button" style="align-self:flex-start;">&larr; Retour à la connexion</button>
+      <div>
+        <h2>Premier accès administrateur</h2>
+        <p class="hint" id="first-desc">Un seul compte administrateur peut être associé à ce navigateur. Importez votre clé privée maître (CLE_PRIVEE_licences….json) et choisissez votre mot de passe.</p>
+      </div>
+      <div id="first-locked-msg" class="banner-err hidden">Un compte administrateur existe déjà sur ce navigateur. Utilisez « Mot de passe oublié » avec votre code de récupération si nécessaire.</div>
+      <form id="first-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="setup-email">Adresse e-mail administrateur</label>
+          <input id="setup-email" type="email" placeholder="vous@exemple.com" required />
+        </div>
+        <div class="field">
+          <label for="setup-pass">Mot de passe (8 caractères min.)</label>
+          <div class="input-wrap">
+            <input id="setup-pass" type="password" required />
+            <button class="eye-btn" type="button" data-toggle="setup-pass" aria-label="Afficher">Voir</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-confirm">Confirmer le mot de passe</label>
+          <div class="input-wrap">
+            <input id="setup-confirm" type="password" required />
+            <button class="eye-btn" type="button" data-toggle="setup-confirm" aria-label="Afficher">Voir</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-keyfile">Fichier clé privée maître (.json)</label>
+          <input id="setup-keyfile" type="file" accept=".json,application/json" />
+        </div>
+        <div id="first-error" class="banner-err hidden"></div>
+        <button id="btn-setup-submit" class="btn" type="submit">Créer le compte administrateur</button>
+      </form>
+    </section>
+
+    <!-- RECOVERY CODE CONFIRMATION -->
+    <section id="view-recovery" class="card hidden">
+      <h2>Code de récupération à conserver</h2>
+      <p class="hint">Notez ce code en lieu sûr. Il permet de réinitialiser votre mot de passe en cas d'oubli.</p>
+      <div id="recovery-code-box" class="banner-ok mono" style="text-align:center;font-size:16px;"></div>
+      <button id="btn-copy-recovery" class="btn btn-outline" type="button">Copier le code de récupération</button>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+        <input id="chk-recovery-saved" type="checkbox" style="width:20px;height:20px;" />
+        J'ai bien enregistré mon code de récupération.
+      </label>
+      <button id="btn-recovery-continue" class="btn" type="button" disabled>Accéder au générateur</button>
+    </section>
+
+    <!-- FORGOT PASSWORD VIEW -->
+    <section id="view-forgot" class="card hidden">
+      <button id="btn-forgot-back" class="text-link" type="button" style="align-self:flex-start;">&larr; Retour à la connexion</button>
+      <h2>Mot de passe oublié</h2>
+      <p class="hint" id="forgot-target"></p>
+      <form id="forgot-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="forgot-rec">Code de récupération</label>
+          <input id="forgot-rec" type="text" class="mono" placeholder="KZB-XXXX-XXXX-XXXX-XXXX" required />
+        </div>
+        <div class="field">
+          <label for="forgot-pass">Nouveau mot de passe (8 caractères min.)</label>
+          <div class="input-wrap">
+            <input id="forgot-pass" type="password" required />
+            <button class="eye-btn" type="button" data-toggle="forgot-pass" aria-label="Afficher">Voir</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="forgot-confirm">Confirmer le nouveau mot de passe</label>
+          <div class="input-wrap">
+            <input id="forgot-confirm" type="password" required />
+            <button class="eye-btn" type="button" data-toggle="forgot-confirm" aria-label="Afficher">Voir</button>
+          </div>
+        </div>
+        <div id="forgot-error" class="banner-err hidden"></div>
+        <button id="btn-forgot-submit" class="btn" type="submit">Réinitialiser le mot de passe</button>
+      </form>
+    </section>
+
+    <!-- UNLOCKED CODE GENERATOR -->
+    <section id="view-generator" class="card hidden">
+      <div class="links-row">
+        <div>
+          <div style="font-size:12px;color:var(--muted);">Connecté en tant que</div>
+          <div id="admin-email-label" style="font-weight:800;"></div>
+        </div>
+        <button id="btn-admin-logout" class="btn btn-outline" type="button" style="width:auto;min-height:44px;padding:8px 14px;">Verrouiller</button>
+      </div>
+      <div class="banner-ok">Clé maître KIZAMBO vérifiée — Codes KZ1 compatibles avec l'application Android SOLLE (hors ligne).</div>
+
+      <form id="gen-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="gen-school">Établissement ou nom du client</label>
+          <input id="gen-school" type="text" placeholder="Ex. École primaire de Tanghin" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="gen-months">Durée de validité</label>
+            <select id="gen-months">
+              <option value="1">1 mois</option>
+              <option value="3">3 mois</option>
+              <option value="6">6 mois</option>
+              <option value="12" selected>12 mois</option>
+              <option value="24">24 mois</option>
+              <option value="0">Sans limite</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gen-qty">Nombre de codes</label>
+            <select id="gen-qty">
+              <option value="1" selected>1 code unique</option>
+              <option value="3">3 codes uniques</option>
+              <option value="5">5 codes uniques</option>
+              <option value="10">10 codes uniques</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="gen-phone">Téléphone WhatsApp du client (optionnel)</label>
+          <input id="gen-phone" type="tel" placeholder="Ex. +22670000000" />
+        </div>
+        <div id="gen-error" class="banner-err hidden"></div>
+        <button id="btn-generate" class="btn" type="submit">Générer le code unique</button>
+      </form>
+
+      <div id="latest-wrap" class="hidden section-divider">
+        <div class="links-row">
+          <h2 style="font-size:16px;color:var(--emerald-text);">Code(s) prêt(s) à envoyer</h2>
+          <button id="btn-copy-batch" class="btn btn-outline" type="button" style="width:auto;min-height:44px;padding:8px 12px;font-size:13px;">Copier tout le lot</button>
+        </div>
+        <div id="latest-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <!-- INSPECTOR / VERIFIER -->
+      <div class="section-divider">
+        <strong style="font-size:15px;">Vérifier un code existant</strong>
+        <p class="hint">Collez un code <span class="mono">KZ1.…</span> envoyé à un client pour vérifier sa signature et sa date d'expiration.</p>
+        <textarea id="verify-input" rows="2" class="mono" placeholder="KZ1.eyJ2IjoxLC..."></textarea>
+        <button id="btn-verify-code" class="btn btn-outline" type="button">Vérifier la signature</button>
+        <div id="verify-result" class="hidden"></div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="section-divider">
+        <div class="links-row">
+          <strong id="hist-title">Historique des codes (0)</strong>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="btn-export-csv" class="text-link" type="button">Exporter CSV</button>
+            <button id="btn-clear-hist" class="text-link" type="button">Effacer</button>
+          </div>
+        </div>
+        <input id="hist-search" type="search" placeholder="Filtrer par école ou référence..." />
+        <div id="hist-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">Portail administrateur externe KIZAMBO · Les codes générés activent l'application mobile SOLLE hors ligne.<br/>Aucune clé privée n'est transmise sur le réseau : tout reste chiffré dans votre navigateur.</p>
+  </main>
+
+  <script>
+    const MASTER_PUB_X = "ImOdnXUyhHoeN1bXc_XU1nA2Zso6P8CXg9ELInzq6kw";
+    const MASTER_PUB_Y = "M5VFYihqO9kEO7EwqIZlugYHy09AjgPSMnsAAwEODhQ";
+    const STORE_ACCT = "kizambo_web_admin_v1";
+    const STORE_HIST = "kizambo_web_codes_v1";
+    const PBKDF2_ITERS = 310000;
+
+    let unlockedSigningKey = null;
+    let lastBatch = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    if (!window.crypto || !window.crypto.subtle) {
+      $("crypto-warning").classList.remove("hidden");
+    }
+
+    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = $(btn.getAttribute("data-toggle"));
+        if (!target) return;
+        const isPwd = target.type === "password";
+        target.type = isPwd ? "text" : "password";
+        btn.textContent = isPwd ? "Masquer" : "Voir";
+      });
+    });
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function b64UrlEncode(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function b64UrlDecode(str) {
+      const pad = "=".repeat((4 - (str.length % 4)) % 4);
+      const b64 = (str + pad).replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function randomBytes(n) {
+      const arr = new Uint8Array(n);
+      crypto.getRandomValues(arr);
+      return arr;
+    }
+
+    async function pbkdf2Bytes(secret, salt) {
+      const enc = new TextEncoder().encode(secret);
+      const key = await crypto.subtle.importKey("raw", enc, "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PBKDF2_ITERS, hash: "SHA-256" }, key, 256);
+      return new Uint8Array(bits);
+    }
+
+    async function pbkdf2AesKey(secret, salt) {
+      const raw = await pbkdf2Bytes(secret, salt);
+      return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+    }
+
+    async function sealText(text, secret, salt) {
+      const iv = randomBytes(12);
+      const key = await pbkdf2AesKey(secret, salt);
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+      return `${b64UrlEncode(iv)}.${b64UrlEncode(new Uint8Array(ct))}`;
+    }
+
+    async function openText(sealed, secret, salt) {
+      const [ivStr, ctStr] = sealed.split(".");
+      const key = await pbkdf2AesKey(secret, salt);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64UrlDecode(ivStr) }, key, b64UrlDecode(ctStr));
+      return new TextDecoder().decode(pt);
+    }
+
+    function constantTimeEqual(a, b) {
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+      return diff === 0;
+    }
+
+    function generateRecoveryCode() {
+      const alpha = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const groups = [];
+      for (let g = 0; g < 4; g++) {
+        let part = "";
+        const rnd = randomBytes(4);
+        for (let i = 0; i < 4; i++) part += alpha[rnd[i] % alpha.length];
+        groups.push(part);
+      }
+      return "KZB-" + groups.join("-");
+    }
+
+    function normRec(s) {
+      return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    async function importMasterJwk(jwkText) {
+      const obj = JSON.parse(jwkText);
+      if (obj.kty !== "EC" || obj.crv !== "P-256" || !obj.d) throw new Error("Ce fichier n'est pas une clé privée EC P-256.");
+      if (obj.x !== MASTER_PUB_X || obj.y !== MASTER_PUB_Y) throw new Error("Cette clé ne correspond pas à l'application SOLLE.");
+      return crypto.subtle.importKey("jwk", obj, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    }
+
+    async function importPublicKey() {
+      return crypto.subtle.importKey(
+        "jwk",
+        { kty: "EC", crv: "P-256", x: MASTER_PUB_X, y: MASTER_PUB_Y, ext: true },
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["verify"]
+      );
+    }
+
+    async function verifyLicenseCode(rawCode) {
+      const code = rawCode.replace(/\s+/g, "").trim();
+      const parts = code.split(".");
+      if (parts.length !== 3 || parts[0] !== "KZ1") {
+        throw new Error("Format invalide (attendu : KZ1.<données>.<signature>).");
+      }
+      const payloadBytes = b64UrlDecode(parts[1]);
+      const sigBytes = b64UrlDecode(parts[2]);
+      if (sigBytes.length !== 64) {
+        throw new Error("Signature incomplète ou mal copiée.");
+      }
+      const pubKey = await importPublicKey();
+      const ok = await crypto.subtle.verify(
+        { name: "ECDSA", hash: "SHA-256" },
+        pubKey,
+        sigBytes,
+        payloadBytes
+      );
+      if (!ok) throw new Error("Signature cryptographique invalide.");
+      const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+      if (payload.v !== 1 || !payload.id || !payload.school) {
+        throw new Error("Contenu de licence incomplet.");
+      }
+      return payload;
+    }
+
+    function showView(name) {
+      ["login", "first", "recovery", "forgot", "generator"].forEach((v) => {
+        $("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function showErr(id, msg) {
+      const el = $(id);
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; }
+      else { el.textContent = msg; el.classList.remove("hidden"); }
+    }
+
+    function getAccount() {
+      try { return JSON.parse(localStorage.getItem(STORE_ACCT) || "null"); } catch { return null; }
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(STORE_HIST) || "[]"); } catch { return []; }
+    }
+
+    function saveHistory(items) {
+      localStorage.setItem(STORE_HIST, JSON.stringify(items.slice(0, 500)));
+    }
+
+    function fmtDate(sec) {
+      if (!sec) return "Sans limite";
+      return new Date(sec * 1000).toLocaleDateString("fr-FR");
+    }
+
+    function buildWhatsAppText(rec) {
+      const expText = rec.exp === 0 ? "Sans limite" : `jusqu'au ${fmtDate(rec.exp)}`;
+      return `Bonjour,\nVoici votre code d'activation unique SOLLE (KIZAMBO) :\n\n• Établissement : ${rec.school}\n• Référence : ${rec.shortRef}\n• Validité : ${expText}\n\nCode à coller dans l'application :\n${rec.code}`;
+    }
+
+    function renderCodeList(containerId, items, showActions) {
+      const wrap = $(containerId);
+      wrap.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "Aucun code enregistré.";
+        wrap.append(empty);
+        return;
+      }
+      items.forEach((rec) => {
+        const card = document.createElement("div");
+        card.className = "record-item";
+
+        const top = document.createElement("div");
+        top.className = "record-top";
+        const nameEl = document.createElement("strong");
+        nameEl.textContent = rec.school;
+        const badge = document.createElement("span");
+        badge.className = "ref-badge";
+        badge.textContent = rec.shortRef;
+        top.append(nameEl, badge);
+
+        const dates = document.createElement("div");
+        dates.style.fontSize = "12px";
+        dates.style.color = "#6b5d5d";
+        dates.textContent = `Créé le ${fmtDate(rec.iat)} • Expire : ${fmtDate(rec.exp)}`;
+
+        const codeEl = document.createElement("div");
+        codeEl.className = "mono";
+        codeEl.style.fontSize = "12px";
+        codeEl.textContent = rec.code;
+
+        card.append(top, dates, codeEl);
+
+        if (showActions) {
+          const actions = document.createElement("div");
+          actions.className = "row-2";
+          const btnCopy = document.createElement("button");
+          btnCopy.type = "button";
+          btnCopy.className = "btn btn-dark";
+          btnCopy.style.minHeight = "44px";
+          btnCopy.textContent = "Copier code";
+          btnCopy.onclick = async () => {
+            const copied = await copyToClipboard(rec.code);
+            btnCopy.textContent = copied ? "Copié !" : "Échec copie";
+            setTimeout(() => (btnCopy.textContent = "Copier code"), 1500);
+          };
+
+          const btnWa = document.createElement("button");
+          btnWa.type = "button";
+          btnWa.className = "btn btn-green";
+          btnWa.style.minHeight = "44px";
+          btnWa.textContent = "Envoyer (WhatsApp)";
+          btnWa.onclick = () => {
+            const msg = encodeURIComponent(buildWhatsAppText(rec));
+            const phone = (rec.phone || "").replace(/[^0-9]/g, "");
+            const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+          };
+          actions.append(btnCopy, btnWa);
+          card.append(actions);
+        }
+        wrap.append(card);
+      });
+    }
+
+    function refreshGeneratorUi() {
+      const acct = getAccount();
+      $("admin-email-label").textContent = acct ? acct.email : "";
+      const hist = getHistory();
+      const q = ($("hist-search").value || "").trim().toLowerCase();
+      const filtered = q
+        ? hist.filter((r) => (r.school || "").toLowerCase().includes(q) || (r.shortRef || "").toLowerCase().includes(q))
+        : hist;
+      $("hist-title").textContent = `Historique des codes (${hist.length})`;
+      renderCodeList("hist-list", filtered.slice(0, 40), true);
+    }
+
+    $("hist-search").addEventListener("input", refreshGeneratorUi);
+
+    $("btn-to-first").onclick = () => {
+      showErr("first-error", "");
+      const existing = getAccount();
+      $("first-locked-msg").classList.toggle("hidden", !existing);
+      $("first-form").classList.toggle("hidden", !!existing);
+      showView("first");
+    };
+
+    $("btn-first-back").onclick = () => showView("login");
+
+    $("btn-to-forgot").onclick = () => {
+      showErr("forgot-error", "");
+      const acct = getAccount();
+      $("forgot-target").textContent = acct
+        ? `Compte administrateur : ${acct.email}`
+        : "Aucun compte administrateur configuré. Utilisez « Premier accès ».";
+      showView("forgot");
+    };
+
+    $("btn-forgot-back").onclick = () => showView("login");
+
+    $("first-form").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("first-error", "");
+      if (getAccount()) return showErr("first-error", "Compte déjà configuré.");
+      const email = $("setup-email").value.trim().toLowerCase();
+      const pass = $("setup-pass").value;
+      const confirm = $("setup-confirm").value;
+      const file = $("setup-keyfile").files[0];
+      if (!email.includes("@") || !email.includes(".")) return showErr("first-error", "Adresse e-mail invalide.");
+      if (pass.length < 8) return showErr("first-error", "Le mot de passe doit contenir au moins 8 caractères.");
+      if (pass !== confirm) return showErr("first-error", "Les mots de passe ne correspondent pas.");
+      if (!file) return showErr("first-error", "Sélectionnez votre fichier CLE_PRIVEE_licences….json.");
+
+      try {
+        const jwkText = await file.text();
+        const signingKey = await importMasterJwk(jwkText);
+        const recoveryCode = generateRecoveryCode();
+        const recClean = normRec(recoveryCode);
+        const pwdSalt = randomBytes(16);
+        const recSalt = randomBytes(16);
+        const keySaltPwd = randomBytes(16);
+        const keySaltRec = randomBytes(16);
+
+        const account = {
+          email,
+          pwdSalt: b64UrlEncode(pwdSalt),
+          pwdHash: b64UrlEncode(await pbkdf2Bytes(pass, pwdSalt)),
+          recSalt: b64UrlEncode(recSalt),
+          recHash: b64UrlEncode(await pbkdf2Bytes(recClean, recSalt)),
+          keySaltPwd: b64UrlEncode(keySaltPwd),
+          encPwd: await sealText(jwkText, pass, keySaltPwd),
+          keySaltRec: b64UrlEncode(keySaltRec),
+          encRec: await sealText(jwkText, recClean, keySaltRec),
+        };
+        localStorage.setItem(STORE_ACCT, JSON.stringify(account));
+        unlockedSigningKey = signingKey;
+        $("recovery-code-box").textContent = recoveryCode;
+        $("chk-recovery-saved").checked = false;
+        $("btn-recovery-continue").disabled = true;
+        showView("recovery");
+      } catch (err) {
+        showErr("first-error", err.message || "Configuration impossible.");
+      }
+    };
+
+    $("btn-copy-recovery").onclick = async () => {
+      const ok = await copyToClipboard($("recovery-code-box").textContent);
+      $("btn-copy-recovery").textContent = ok ? "Code copié !" : "Copie manuelle requise";
+    };
+
+    $("chk-recovery-saved").onchange = (e) => {
+      $("btn-recovery-continue").disabled = !e.target.checked;
+    };
+
+    $("btn-recovery-continue").onclick = () => {
+      refreshGeneratorUi();
+      showView("generator");
+    };
+
+    $("login-form").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("login-error", "");
+      const acct = getAccount();
+      if (!acct) return showErr("login-error", "Aucun compte administrateur configuré. Appuyez sur « Premier accès ».");
+      const email = $("login-email").value.trim().toLowerCase();
+      const pass = $("login-password").value;
+      if (email !== acct.email) return showErr("login-error", "Identifiants administrateur incorrects.");
+      try {
+        const hash = await pbkdf2Bytes(pass, b64UrlDecode(acct.pwdSalt));
+        if (!constantTimeEqual(hash, b64UrlDecode(acct.pwdHash))) {
+          return showErr("login-error", "Identifiants administrateur incorrects.");
+        }
+        const jwkText = await openText(acct.encPwd, pass, b64UrlDecode(acct.keySaltPwd));
+        unlockedSigningKey = await importMasterJwk(jwkText);
+        $("login-password").value = "";
+        refreshGeneratorUi();
+        showView("generator");
+      } catch {
+        showErr("login-error", "Identifiants administrateur incorrects.");
+      }
+    };
+
+    $("forgot-form").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("forgot-error", "");
+      const acct = getAccount();
+      if (!acct) return showErr("forgot-error", "Aucun compte configuré.");
+      const recClean = normRec($("forgot-rec").value);
+      const newPass = $("forgot-pass").value;
+      const confirm = $("forgot-confirm").value;
+      if (newPass.length < 8) return showErr("forgot-error", "Le mot de passe doit contenir au moins 8 caractères.");
+      if (newPass !== confirm) return showErr("forgot-error", "Les mots de passe ne correspondent pas.");
+      try {
+        const actualRec = await pbkdf2Bytes(recClean, b64UrlDecode(acct.recSalt));
+        if (!constantTimeEqual(actualRec, b64UrlDecode(acct.recHash))) {
+          return showErr("forgot-error", "Code de récupération incorrect.");
+        }
+        const jwkText = await openText(acct.encRec, recClean, b64UrlDecode(acct.keySaltRec));
+        unlockedSigningKey = await importMasterJwk(jwkText);
+        const newPwdSalt = randomBytes(16);
+        const newKeySaltPwd = randomBytes(16);
+        acct.pwdSalt = b64UrlEncode(newPwdSalt);
+        acct.pwdHash = b64UrlEncode(await pbkdf2Bytes(newPass, newPwdSalt));
+        acct.keySaltPwd = b64UrlEncode(newKeySaltPwd);
+        acct.encPwd = await sealText(jwkText, newPass, newKeySaltPwd);
+        localStorage.setItem(STORE_ACCT, JSON.stringify(acct));
+        $("forgot-rec").value = "";
+        $("forgot-pass").value = "";
+        $("forgot-confirm").value = "";
+        refreshGeneratorUi();
+        showView("generator");
+      } catch {
+        showErr("forgot-error", "Code de récupération incorrect.");
+      }
+    };
+
+    $("btn-admin-logout").onclick = () => {
+      unlockedSigningKey = null;
+      showView("login");
+    };
+
+    $("gen-form").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("gen-error", "");
+      if (!unlockedSigningKey) return showView("login");
+      const baseName = $("gen-school").value.replace(/\s+/g, " ").trim();
+      if (baseName.length < 2 || baseName.length > 100) {
+        return showErr("gen-error", "Le nom doit contenir entre 2 et 100 caractères.");
+      }
+      const months = Number($("gen-months").value);
+      const qty = Number($("gen-qty").value);
+      const phone = $("gen-phone").value.trim();
+
+      const batch = [];
+      for (let i = 1; i <= qty; i++) {
+        const school = qty > 1 ? `${baseName} #${i}` : baseName;
+        const idBytes = randomBytes(6);
+        const id = Array.from(idBytes, (b) => b.toString(16).padStart(2, "0")).join("");
+        const now = Date.now();
+        const iat = Math.floor(now / 1000);
+        let exp = 0;
+        if (months > 0) {
+          const d = new Date(now);
+          d.setMonth(d.getMonth() + months);
+          exp = Math.floor(d.getTime() / 1000);
+        }
+        const payloadJson = JSON.stringify({ v: 1, id, school, iat, exp });
+        const payloadBytes = new TextEncoder().encode(payloadJson);
+        const sigBuf = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, unlockedSigningKey, payloadBytes);
+        const code = `KZ1.${b64UrlEncode(payloadBytes)}.${b64UrlEncode(new Uint8Array(sigBuf))}`;
+        batch.push({ id, shortRef: "KZ-" + id.slice(0, 6).toUpperCase(), school, phone, code, iat, exp });
+      }
+
+      lastBatch = batch;
+      const hist = getHistory();
+      saveHistory([...batch, ...hist]);
+      $("latest-wrap").classList.remove("hidden");
+      renderCodeList("latest-list", batch, true);
+      refreshGeneratorUi();
+    };
+
+    $("btn-copy-batch").onclick = async () => {
+      if (!lastBatch.length) return;
+      const text = lastBatch.map((r) => `${r.school} (${r.shortRef}) : ${r.code}`).join("\n\n");
+      const ok = await copyToClipboard(text);
+      $("btn-copy-batch").textContent = ok ? "Lot copié !" : "Échec copie";
+      setTimeout(() => ($("btn-copy-batch").textContent = "Copier tout le lot"), 1600);
+    };
+
+    $("btn-verify-code").onclick = async () => {
+      const box = $("verify-result");
+      box.className = "";
+      try {
+        const p = await verifyLicenseCode($("verify-input").value);
+        const expired = p.exp !== 0 && p.exp * 1000 < Date.now();
+        box.className = expired ? "banner-err" : "banner-ok";
+        box.textContent = expired
+          ? `Signature valide mais EXPIRÉE le ${fmtDate(p.exp)} — Établissement : ${p.school} (KZ-${p.id.slice(0, 6).toUpperCase()})`
+          : `Code authentique — Établissement : ${p.school} • Réf : KZ-${p.id.slice(0, 6).toUpperCase()} • Créé : ${fmtDate(p.iat)} • Expire : ${fmtDate(p.exp)}`;
+      } catch (err) {
+        box.className = "banner-err";
+        box.textContent = err.message || "Code invalide.";
+      }
+      box.classList.remove("hidden");
+    };
+
+    $("btn-export-csv").onclick = () => {
+      const hist = getHistory();
+      if (!hist.length) return;
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = [["Reference", "Etablissement", "Telephone", "Creation", "Expiration", "Code"]];
+      hist.forEach((r) => {
+        rows.push([r.shortRef, r.school, r.phone || "", fmtDate(r.iat), fmtDate(r.exp), r.code]);
+      });
+      const csv = rows.map((row) => row.map(esc).join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kizambo_codes_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    $("btn-clear-hist").onclick = () => {
+      if (confirm("Effacer l'historique local des codes ?")) {
+        localStorage.removeItem(STORE_HIST);
+        refreshGeneratorUi();
+      }
+    };
+  </script>
+</body>
+</html>
